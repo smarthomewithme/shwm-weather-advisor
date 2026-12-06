@@ -85,17 +85,17 @@
         {% endfor %}
         {{ ns.rows }}
       forecast_hourly: >-
-        {% set ns = namespace(rows=[]) %}
+        {% set ns = namespace(rows=[], row={}) %}
         {% for item in hourly %}
           {% set ts = as_timestamp(item.datetime, 0) %}
           {% if current_hour <= ts < current_hour + 86400 and is_number(item.temperature) %}
-            {% set row = dict(datetime=as_local(as_datetime(item.datetime)).isoformat(), temperature=item.temperature) %}
+            {% set ns.row = dict(datetime=as_local(as_datetime(item.datetime)).isoformat(), temperature=item.temperature) %}
             {% for key in ['condition','precipitation','precipitation_probability','humidity','pressure','wind_speed','wind_bearing','wind_gust_speed','cloud_coverage'] %}
               {% if key in item and item[key] is not none %}
-                {% set row = dict(row, **{key: item[key]}) %}
+                {% set ns.row = dict(ns.row, **{key: item[key]}) %}
               {% endif %}
             {% endfor %}
-            {% set ns.rows = ns.rows + [row] %}
+            {% set ns.rows = ns.rows + [ns.row] %}
           {% endif %}
         {% endfor %}
         {{ ns.rows }}
