@@ -1,0 +1,44 @@
+title: SHWM Weather
+views:
+  - title: Weather
+    path: weather
+    icon: mdi:weather-partly-cloudy
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Weather forecast
+            icon: mdi:weather-partly-cloudy
+          - type: custom:shwm-weather-card
+            entity: weather.pogodynka
+            forecast_sensor: sensor.shwm_weather_forecast
+            name: Weather
+            language: auto
+            animated: true
+            show_hourly: true
+            show_daily: true
+            show_details: true
+            show_consensus: true
+            hourly_hours: 24
+            daily_days: 5
+            grid_options:
+              columns: full
+      - type: grid
+        cards:
+          - type: heading
+            heading: Forecast diagnostics
+            icon: mdi:chart-line
+          - type: entities
+            title: SHWM Weather Advisor
+            entities:
+              - sensor.shwm_weather_status
+              - sensor.shwm_weather_consensus
+              - sensor.shwm_weather_sources
+              - sensor.shwm_weather_updated
+              - sensor.shwm_weather_today
+              - sensor.shwm_weather_tomorrow
+              - sensor.shwm_weather_tomorrow_min
+              - sensor.shwm_weather_tomorrow_max
+              - button.shwm_weather_refresh

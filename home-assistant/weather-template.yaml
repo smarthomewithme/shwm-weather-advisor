@@ -1,0 +1,101 @@
+# Append this list item under the existing template: key in configuration.yaml.
+# If using template: !include templates.yaml, paste this at the root of that file.
+# Replace any existing Pogodynka block; do not duplicate unique_id pogodynka.
+- triggers:
+    - trigger: homeassistant
+      event: start
+    - trigger: state
+      entity_id: sensor.shwm_weather_forecast
+    - trigger: time_pattern
+      minutes: "/1"
+  actions:
+    - variables:
+        source: sensor.shwm_weather_forecast
+    - variables:
+        cfg: "{{ state_attr(source, 'local_sensors') or {} }}"
+        fresh: >-
+          {{ has_value(source) and
+             as_timestamp(state_attr(source, 'valid_until'), 0) > as_timestamp(now()) }}
+        current_hour: "{{ (as_timestamp(now()) // 3600) * 3600 }}"
+    - variables:
+        hourly: "{{ (state_attr(source, 'weather_hourly') or []) if fresh else [] }}"
+        daily: "{{ (state_attr(source, 'weather_daily') or []) if fresh else [] }}"
+    - variables:
+        current: >-
+          {% set ns = namespace(row={}) %}
+          {% for item in hourly %}
+            {% if as_timestamp(item.datetime, 0) == current_hour %}
+              {% set ns.row = item %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.row }}
+  weather:
+    - name: "Pogodynka"
+      unique_id: pogodynka
+      attribution: "Smart Home With Me / ECMWF / DWD / Open-Meteo"
+      availability: "{{ fresh and is_number(current.get('temperature')) }}"
+      condition: >-
+        {% set entity = cfg.get('condition') %}
+        {% set observed = states(entity) if entity else 'unknown' %}
+        {% set known = ['clear-night','cloudy','exceptional','fog','hail','lightning','lightning-rainy','partlycloudy','pouring','rainy','snowy','snowy-rainy','sunny','windy','windy-variant'] %}
+        {{ observed if observed in known else current.get('condition', 'unknown') }}
+      temperature: >-
+        {% set entity = cfg.get('temperature') %}
+        {% set v = states(entity) | float(none) if entity else none %}
+        {% set unit = state_attr(entity, 'unit_of_measurement') if entity else none %}
+        {% if v is not none %}
+          {% if unit == '°F' %}
+            {% set v = (v - 32) * 5 / 9 %}
+          {% elif unit == 'K' %}
+            {% set v = v - 273.15 %}
+          {% elif unit != '°C' %}
+            {% set v = none %}
+          {% endif %}
+        {% endif %}
+        {{ v | round(1) if v is not none and -100 <= v <= 75 else current.get('temperature') }}
+      temperature_unit: "°C"
+      humidity: >-
+        {% set entity = cfg.get('humidity') %}
+        {% set v = states(entity) | float(none) if entity else none %}
+        {% set unit = state_attr(entity, 'unit_of_measurement') if entity else none %}
+        {{ v | round(1) if v is not none and unit == '%' and 0 <= v <= 100 else current.get('humidity') }}
+      pressure: >-
+        {% set entity = cfg.get('pressure') %}
+        {% set v = states(entity) | float(none) if entity else none %}
+        {% set unit = state_attr(entity, 'unit_of_measurement') if entity else none %}
+        {% set factor = {'hPa':1,'mbar':1,'Pa':0.01,'kPa':10,'bar':1000,'mmHg':1.333223874,'inHg':33.8638866667}.get(unit) %}
+        {% set v = v * factor if v is not none and factor is not none else none %}
+        {{ v | round(1) if v is not none and 250 <= v <= 1100 else current.get('pressure') }}
+      pressure_unit: "hPa"
+      wind_speed: "{{ current.get('wind_speed') }}"
+      wind_speed_unit: "km/h"
+      wind_bearing: "{{ current.get('wind_bearing') }}"
+      wind_gust_speed: "{{ current.get('wind_gust_speed') }}"
+      cloud_coverage: "{{ current.get('cloud_coverage') }}"
+      visibility: "{{ current.get('visibility') }}"
+      visibility_unit: "km"
+      precipitation_unit: "mm"
+      forecast_daily: >-
+        {% set ns = namespace(rows=[]) %}
+        {% for item in daily %}
+          {% if as_local(as_datetime(item.datetime)).date() > now().date() and is_number(item.temperature) %}
+            {% set row = dict(item, datetime=as_local(as_datetime(item.datetime)).isoformat()) %}
+            {% set ns.rows = ns.rows + [row] %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.rows }}
+      forecast_hourly: >-
+        {% set ns = namespace(rows=[]) %}
+        {% for item in hourly %}
+          {% set ts = as_timestamp(item.datetime, 0) %}
+          {% if current_hour <= ts < current_hour + 86400 and is_number(item.temperature) %}
+            {% set row = dict(datetime=as_local(as_datetime(item.datetime)).isoformat(), temperature=item.temperature) %}
+            {% for key in ['condition','precipitation','precipitation_probability','humidity','pressure','wind_speed','wind_bearing','wind_gust_speed','cloud_coverage'] %}
+              {% if key in item and item[key] is not none %}
+                {% set row = dict(row, **{key: item[key]}) %}
+              {% endif %}
+            {% endfor %}
+            {% set ns.rows = ns.rows + [row] %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.rows }}

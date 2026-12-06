@@ -1,0 +1,12 @@
+type: custom:shwm-weather-card
+entity: weather.pogodynka
+forecast_sensor: sensor.shwm_weather_forecast
+name: Weather
+language: auto
+animated: true
+show_hourly: true
+show_daily: true
+show_details: true
+show_consensus: true
+hourly_hours: 24
+daily_days: 5

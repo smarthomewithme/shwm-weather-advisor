@@ -1,0 +1,12 @@
+# Troubleshooting
+
+- **No upper-output message:** click Refresh now first; check lower debug, then Get weather message. The HA sensor request has a five-second fallback. Connect the upper output to a notifier accepting plain-text payloads.
+- **No MQTT forecast sensor:** ensure the HA MQTT integration and discovery are enabled; select the right broker in CONFIG, enable MQTT, deploy and refresh. Check broker and lower debug errors. If HA used a different entity ID, update the template and dashboard.
+- **Pogodynka unavailable:** check forecast sensor state, valid_until and weather_hourly attributes. Ensure HA time and location are correct. Verify template configuration. Never use weather.pogodynka as the optional current-weather source in CONFIG.
+- **Custom element not found:** ensure the JS resource is loaded as a module, refresh the browser, and avoid duplicate registrations.
+- **Fewer days than expected:** the engine computes five days including today; the provided weather entity displays four future days. Missing/incomplete model hours may reduce coverage.
+- **Different model temperatures:** agreement is diagnostic only; not a confidence guarantee. ICON Global is the fallback to ICON-EU. Single-family and cached forecasts are degraded.
+- **Wrong current temperature:** check optional sensor entity IDs, states and units. Blank or invalid sensors fall back to model data.
+- **API outage:** all forecast models use Open-Meteo; stale data must not be interpreted as current. Internet connectivity is required.
+
+For issues include HA and Node-RED versions, engine/card version, sanitized debug status, and steps to reproduce. Never post credentials, coordinates, broker details or private entity data.
