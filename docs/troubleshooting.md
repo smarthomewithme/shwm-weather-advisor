@@ -10,3 +10,6 @@
 - **API outage:** all forecast models use Open-Meteo; stale data must not be interpreted as current. Internet connectivity is required.
 
 For issues include HA and Node-RED versions, engine/card version, sanitized debug status, and steps to reproduce. Never post credentials, coordinates, broker details or private entity data.
+
+- **Badge not found:** redownload this repository in HACS (main), reload the browser and add `custom:shwm-weather-badge` under the view's badges, not its cards. Remove any older manually registered copy of the same JavaScript resource to avoid double registration.
+- **Tomorrow shows a dash:** set `forecast_sensor` to the fresh SHWM diagnostic sensor. The badge does not invent a daily mean from a daily high/low forecast.

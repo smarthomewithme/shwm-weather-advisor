@@ -1,0 +1,15 @@
+type: custom:shwm-weather-badge
+entity: weather.pogodynka
+forecast_sensor: sensor.shwm_weather_forecast
+language: auto
+animated: true
+show_temperature: true
+show_condition: false
+show_humidity: false
+show_pressure: false
+show_wind: false
+show_tomorrow: false
+tap_action:
+  action: popup
+hold_action:
+  action: more-info

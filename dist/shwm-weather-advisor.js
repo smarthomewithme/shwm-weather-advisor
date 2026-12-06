@@ -1,4 +1,4 @@
-/* SHWM Animated Weather Card 1.0.0 RC1 | Smart Home With Me */
+/* SHWM Animated Weather Card 1.0.0 RC2 | Smart Home With Me */
 (() => {
   'use strict';
   const TAG = 'shwm-weather-card';
@@ -57,4 +57,126 @@
   }
   customElements.define(TAG,SHWMWeatherCard);
   window.customCards=window.customCards||[];window.customCards.push({type:TAG,name:'SHWM Animated Weather Card',description:'Animated weather, hourly chart and daily forecast. No external dependencies.'});
+
+  // Native Lovelace badge, distributed in the same HACS resource as the card.
+  const BADGE = 'shwm-weather-badge';
+  class SHWMWeatherBadge extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({mode:'open'});
+      this.shadowRoot.innerHTML = '<style>'+CSS+
+        ':host{display:inline-flex;max-width:100%;vertical-align:middle}'+
+        '.pill{display:flex;align-items:center;gap:6px;max-width:100%;min-height:36px;padding:3px 11px 3px 5px;border:1px solid var(--divider-color,rgba(127,127,127,.25));border-radius:999px;background:var(--ha-card-background,var(--card-background-color,#fff));color:var(--primary-text-color);font:inherit;font-size:12px;cursor:pointer;touch-action:manipulation;white-space:nowrap}'+
+        '.pill:focus-visible,.close:focus-visible{outline:2px solid var(--primary-color,#428acb);outline-offset:2px}.pill:disabled{cursor:default}.pill .weather-icon{width:29px;height:29px;flex-shrink:0}.values{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap;text-align:left}.value{display:inline-flex;align-items:center;gap:3px}.value ha-icon{--mdc-icon-size:15px;color:var(--secondary-text-color)}.current-temp{font-weight:600}.extra{color:var(--secondary-text-color)}'+
+        'dialog{padding:0;border:1px solid var(--divider-color,#888);border-radius:16px;background:var(--card-background-color,#fff);color:var(--primary-text-color);width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 12px 48px #0005}dialog::backdrop{background:rgba(0,0,0,.52)}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:12px;position:sticky;top:0;z-index:1;background:var(--card-background-color,#fff);border-bottom:1px solid var(--divider-color,#8884);font-weight:600}.close{border:0;background:transparent;color:inherit;font:inherit;font-size:24px;min-width:40px;min-height:40px;border-radius:20px;cursor:pointer}.popup-body{padding:8px}'+
+        '</style><button class="pill" type="button"></button><dialog aria-labelledby="shwm-popup-title"><div class="dialog-head"><span id="shwm-popup-title"></span><button class="close" type="button" autofocus>×</button></div><div class="popup-body"></div></dialog>';
+      this._button=this.shadowRoot.querySelector('.pill');
+      this._dialog=this.shadowRoot.querySelector('dialog');
+      this._popupBody=this.shadowRoot.querySelector('.popup-body');
+      this._closeButton=this.shadowRoot.querySelector('.close');
+      this._button.addEventListener('click',e=>this._click(e));
+      this._button.addEventListener('pointerdown',e=>this._pointerDown(e));
+      this._button.addEventListener('pointermove',e=>{if(this._pointer&&Math.hypot(e.clientX-this._pointer.x,e.clientY-this._pointer.y)>10)this._clearHold();});
+      for(const event of ['pointerup','pointercancel','pointerleave','lostpointercapture'])this._button.addEventListener(event,()=>this._clearHold());
+      this._button.addEventListener('contextmenu',e=>{if(this._action('hold_action','more-info')==='none'||this.preview)return;e.preventDefault();this._clearHold();if(this._held)return;this._held=true;this._perform('hold_action','more-info');});
+      this._closeButton.addEventListener('click',()=>this._close());
+      this._dialog.addEventListener('click',e=>{if(e.target===this._dialog)this._close();});
+      this._dialog.addEventListener('cancel',e=>{e.preventDefault();this._close();});
+      this._dialog.addEventListener('close',()=>this._disposePopup());
+    }
+    static getStubConfig(hass) {
+      return {entity:Object.keys(hass?.states||{}).find(k=>k.startsWith('weather.'))||'weather.pogodynka'};
+    }
+    setConfig(config) {
+      if(!config||typeof config.entity!=='string'||!/^weather\.[a-z0-9_]+$/.test(config.entity))throw new Error('Specify a weather entity');
+      this._clearHold();this._clearClick();this._close();
+      this._config={language:'auto',animated:true,show_temperature:true,show_condition:false,show_humidity:false,show_pressure:false,show_wind:false,show_tomorrow:false,...config};
+      this._signature='';this._render();
+    }
+    set hass(hass) {this._hass=hass;if(this._popupCard)this._popupCard.hass=hass;this._render();}
+    connectedCallback(){this._render();}
+    disconnectedCallback(){this._clearHold();this._clearClick();this._close();}
+    _language(){const c=this._config||{},h=this._hass;return String(c.language==='auto'?(h?.locale?.language||h?.language||'en'):c.language||'en').toLowerCase().startsWith('pl')?'pl':'en';}
+    _action(key,fallback){return this._config?.[key]?.action||fallback;}
+    _clearHold(){if(this._holdTimer)clearTimeout(this._holdTimer);this._holdTimer=null;this._pointer=null;}
+    _clearClick(){if(this._clickTimer)clearTimeout(this._clickTimer);this._clickTimer=null;}
+    _pointerDown(e){
+      this._clearHold();this._held=false;
+      if(e.button!==0||this.preview||this._action('hold_action','more-info')==='none')return;
+      this._pointer={x:e.clientX,y:e.clientY};
+      this._holdTimer=setTimeout(()=>{this._holdTimer=null;this._held=true;this._clearClick();this._perform('hold_action','more-info');},550);
+    }
+    _click(e){
+      if(this.preview)return;
+      if(this._held){this._held=false;return;}
+      if(e.detail===0){this._clearClick();this._perform('tap_action','popup');return;}
+      if(this._action('double_tap_action','none')==='none'){this._perform('tap_action','popup');return;}
+      if(this._clickTimer){this._clearClick();this._perform('double_tap_action','none');}
+      else this._clickTimer=setTimeout(()=>{this._clickTimer=null;this._perform('tap_action','popup');},275);
+    }
+    _perform(key,fallback){
+      if(!this.isConnected||this.preview||!this._config)return;
+      const action=this._action(key,fallback),options=this._config[key]||{};
+      if(action==='popup')this._open();
+      else if(action==='more-info')this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:this._config.entity},bubbles:true,composed:true}));
+      else if(action==='navigate'&&typeof options.navigation_path==='string'&&/^\/(?![\/\\])/.test(options.navigation_path)&&!options.navigation_path.includes('\\')){
+        history.pushState(null,'',options.navigation_path);
+        window.dispatchEvent(new CustomEvent('location-changed',{detail:{replace:false}}));
+      }
+    }
+    _open(){
+      if(this._dialog.open||!this._hass)return;
+      if(typeof this._dialog.showModal!=='function'){this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:this._config.entity},bubbles:true,composed:true}));return;}
+      const c=this._config,entity=this._hass.states?.[c.entity];
+      const card=document.createElement(TAG);
+      card.setConfig({...c.popup_card,entity:c.entity,forecast_sensor:c.forecast_sensor,language:c.language,animated:c.animated,name:c.name||entity?.attributes?.friendly_name||''});
+      this._popupCard=card;
+      this._popupBody.replaceChildren(card);
+      card.hass=this._hass;
+      this.shadowRoot.querySelector('#shwm-popup-title').textContent=c.name||entity?.attributes?.friendly_name||(this._language()==='pl'?'Pogoda':'Weather');
+      this._closeButton.setAttribute('aria-label',this._language()==='pl'?'Zamknij':'Close');
+      try{this._dialog.showModal();}catch{this._disposePopup();this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:c.entity},bubbles:true,composed:true}));}
+    }
+    _close(){if(this._dialog.open)this._dialog.close();this._disposePopup();}
+    _disposePopup(){if(!this._popupCard)return;this._popupBody.replaceChildren();this._popupCard=null;if(this.isConnected)this._button.focus({preventScroll:true});}
+    _render(){
+      const c=this._config,h=this._hass;if(!c||!h)return;
+      const lang=this._language(),d=dictionaries[lang],pl=lang==='pl',e=h.states?.[c.entity],a=e?.attributes||{},good=!!e&&!['unknown','unavailable'].includes(e.state);
+      const format=(v,unit='')=>num(v)?new Intl.NumberFormat(pl?'pl-PL':'en-GB',{maximumFractionDigits:1}).format(v)+unit:'—';
+      const unit=a.temperature_unit||h.config?.unit_system?.temperature||'°C';
+      const condition=good?(conditions[e.state]?.[pl?0:1]||d.unknown):d.missing;
+      const diag=c.forecast_sensor&&h.states?.[c.forecast_sensor],da=diag?.attributes||{};
+      const fresh=diag&&!['unknown','unavailable'].includes(diag.state)&&Date.parse(da.valid_until)>Date.now();
+      let tomorrow=null;
+      if(fresh){
+        const dateFormat=new Intl.DateTimeFormat('en-CA',{timeZone:h.config?.time_zone||undefined,year:'numeric',month:'2-digit',day:'2-digit'});
+        const parts=dateFormat.formatToParts(new Date());
+        const day=parts.find(x=>x.type==='year').value+'-'+parts.find(x=>x.type==='month').value+'-'+parts.find(x=>x.type==='day').value;
+        const next=new Date(Date.parse(day+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+        const t=da.days?.find(x=>x.date===next)?.mean;
+        if(num(t))tomorrow=unit==='°F'?t*9/5+32:unit==='K'?t+273.15:t;
+      }
+      const signature=JSON.stringify([c,lang,good,e?.state,a.temperature,a.humidity,a.pressure,a.wind_speed,unit,a.pressure_unit,a.wind_speed_unit,tomorrow]);
+      if(signature===this._signature)return;this._signature=signature;
+      const metric=(iconName,label,value)=>'<span class="value extra" title="'+esc(label)+'"><ha-icon icon="'+esc(iconName)+'"></ha-icon>'+esc(value)+'</span>';
+      const content=[];
+      if(c.show_temperature)content.push('<span class="value current-temp">'+esc(good?format(a.temperature,unit):'—')+'</span>');
+      if(c.show_condition||!good)content.push('<span class="extra">'+esc(condition)+'</span>');
+      if(good&&c.show_humidity)content.push(metric('mdi:water-percent',d.humidity,format(a.humidity,'%')));
+      if(good&&c.show_pressure)content.push(metric('mdi:gauge',d.pressure,format(a.pressure,' '+(a.pressure_unit||'hPa'))));
+      if(good&&c.show_wind)content.push(metric('mdi:weather-windy',d.wind,format(a.wind_speed,' '+(a.wind_speed_unit||'km/h'))));
+      if(good&&c.show_tomorrow)content.push('<span class="extra">'+esc(d.tomorrow)+': '+esc(format(tomorrow,unit))+'</span>');
+      this._button.innerHTML=icon(good?e.state:'unknown',c.animated===true)+'<span class="values">'+content.join('')+'</span>';
+      const label=[c.name||a.friendly_name||c.entity,condition,good&&num(a.temperature)?format(a.temperature,unit):''].filter(Boolean).join(', ');
+      this._button.setAttribute('aria-label',label);
+      this._button.setAttribute('title',label);
+      if(this._action('tap_action','popup')==='popup')this._button.setAttribute('aria-haspopup','dialog');else this._button.removeAttribute('aria-haspopup');
+    }
+  }
+  if(!customElements.get(BADGE)){
+    customElements.define(BADGE,SHWMWeatherBadge);
+    window.customBadges=window.customBadges||[];
+    window.customBadges.push({type:BADGE,name:'SHWM Weather Badge',description:'Animated current weather with optional metrics and full forecast popup.',preview:true,documentationURL:'https://github.com/smarthomewithme/shwm-weather-advisor'});
+  }
+
 })();

@@ -2,7 +2,7 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Preview / release candidate:** engine 1.5 RC9 · animated card 1.0 RC1 · dashboard example 1.0 RC1. The engine has been used successfully in the author's Home Assistant. The public export and HACS installation still require an independent end-to-end installation test.
+**Preview / release candidate:** engine 1.5 RC9 · animated card and badge 1.0 RC2 · dashboard example 1.0 RC2. The engine has been used successfully in the author's Home Assistant. The public export and HACS installation still require an independent end-to-end installation test.
 
 ## Downloads
 
@@ -10,8 +10,9 @@ Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lov
 | --- | --- |
 | Node-RED flow (RC9) | [JSON](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/node-red/shwm-weather-advisor.json) |
 | Template weather entity | [YAML](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/home-assistant/weather-template.yaml) |
-| Animated weather card (RC1) | [JavaScript](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/dist/shwm-weather-advisor.js) |
+| Animated weather card + badge (RC2) | [JavaScript](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/dist/shwm-weather-advisor.js) |
 | Single card configuration | [YAML](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/home-assistant/card-example.yaml) |
+| Weather badge configuration | [YAML](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/home-assistant/badge-example.yaml) |
 | Complete dashboard example | [YAML](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/home-assistant/dashboard.yaml) |
 
 ## What it does
@@ -41,7 +42,7 @@ Check that `sensor.shwm_weather_forecast` has state `ready` and forecast attribu
 
 In HACS, open the menu → **Custom repositories** → add `https://github.com/smarthomewithme/shwm-weather-advisor` as **Dashboard** (older versions: Lovelace / Plugin). Download SHWM Animated Weather Card from the default branch. Reload the browser. HACS installs only the JS card; it does not install Node-RED, MQTT or YAML.
 
-Manual alternative: download [the JS file](dist/shwm-weather-advisor.js), put it in `/config/www/shwm-weather-advisor.js`, register `/local/shwm-weather-advisor.js?v=1.0-rc1` as a JavaScript module in dashboard resources, and refresh. Do not register both copies. HACS installation has not yet been live-tested.
+Manual alternative: download [the JS file](dist/shwm-weather-advisor.js), put it in `/config/www/shwm-weather-advisor.js`, register `/local/shwm-weather-advisor.js?v=1.0-rc2` as a JavaScript module in dashboard resources, and refresh. Do not register both copies. HACS installation has not yet been live-tested.
 
 ### 4. Add a card or a complete dashboard
 
@@ -73,3 +74,27 @@ Source attribution: [Open-Meteo](https://open-meteo.com/), [ECMWF](https://www.e
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Native weather badge (frontend RC2)
+
+The same HACS JavaScript resource registers `custom:shwm-weather-card` and `custom:shwm-weather-badge`. No extra resource, Mushroom, or Browser Mod is needed. In a dashboard view, add a badge (not a card), select SHWM Weather Badge or use YAML:
+
+```yaml
+type: custom:shwm-weather-badge
+entity: weather.pogodynka
+forecast_sensor: sensor.shwm_weather_forecast
+language: auto
+animated: true
+show_temperature: true
+show_condition: false
+show_humidity: false
+show_pressure: false
+show_wind: false
+show_tomorrow: false
+tap_action:
+  action: popup
+hold_action:
+  action: more-info
+```
+
+Tap opens the existing full card in a native modal; hold opens HA more-info. Keyboard activation opens the popup, and Escape closes it. An optional `double_tap_action` can navigate to a dashboard path. Tomorrow shows the SHWM forecast's daily mean when a fresh diagnostic sensor is provided, otherwise a dash. Optional `popup_card` settings configure the card's hourly/daily sections. See [badge example](home-assistant/badge-example.yaml). For existing HACS installations, update repository information and redownload `main`, then refresh the browser. RC2 is not a tagged release and the badge still needs a live HA UI test.

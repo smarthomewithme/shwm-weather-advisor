@@ -26,3 +26,7 @@ A real MQTT broker selected while MQTT publishing is disabled may still connect;
 ## MQTT
 
 Forecast attributes are published to `shwm/weather/shwm_weather/forecast_attributes`; HA discovery defaults to `sensor.shwm_weather_forecast`. MQTT command topic: `shwm/weather/shwm_weather/refresh` (payload PRESS). Forecast validity is limited to nine hours after retrieval. The template checks expiry and uses local sensors where configured.
+
+## Native weather badge
+
+Use `custom:shwm-weather-badge` in the view's `badges` list. Options: `entity`, optional `forecast_sensor`, `name`, `language`, `animated`, `show_temperature`, `show_condition`, `show_humidity`, `show_pressure`, `show_wind`, `show_tomorrow`. The default shows only the weather icon and temperature. Tomorrow is the daily mean from a fresh SHWM diagnostic sensor. Default `tap_action: {action: popup}`, `hold_action: {action: more-info}`; optional `double_tap_action: {action: navigate, navigation_path: /lovelace/weather}`. Supported actions: popup, more-info, navigate (local path), none. `popup_card` can override full card display options. The badge itself does not open a forecast subscription; the modal card subscribes only while mounted.
