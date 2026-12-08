@@ -1,5 +1,14 @@
 # Changelog
 
+## Engine 1.5 RC10 / frontend 1.0 RC3
+
+- Retire redundant MQTT summary sensor and duplicate cached report text; on-demand TTS/PUSH unchanged.
+- Clear only retired summary discovery and its legacy MQTT topics on refresh.
+- Daily wind: full-day average speed and maximum gust, missing values omitted; existing hourly wind preserved.
+- Display hourly and daily wind speed/gusts in the card and popup; `show_forecast_wind` defaults on.
+- Existing corrected weather template unchanged. Synthetic engine and JS registration checks passed; live HA acceptance pending.
+
+
 ## Frontend 1.0 RC2 — native weather badge
 
 - Same HACS resource now registers the existing full card and a compact native Lovelace badge.

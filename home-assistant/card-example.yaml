@@ -8,5 +8,6 @@ show_hourly: true
 show_daily: true
 show_details: true
 show_consensus: true
+show_forecast_wind: true
 hourly_hours: 24
 daily_days: 5

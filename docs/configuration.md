@@ -30,3 +30,7 @@ Forecast attributes are published to `shwm/weather/shwm_weather/forecast_attribu
 ## Native weather badge
 
 Use `custom:shwm-weather-badge` in the view's `badges` list. Options: `entity`, optional `forecast_sensor`, `name`, `language`, `animated`, `show_temperature`, `show_condition`, `show_humidity`, `show_pressure`, `show_wind`, `show_tomorrow`. The default shows only the weather icon and temperature. Tomorrow is the daily mean from a fresh SHWM diagnostic sensor. Default `tap_action: {action: popup}`, `hold_action: {action: more-info}`; optional `double_tap_action: {action: navigate, navigation_path: /lovelace/weather}`. Supported actions: popup, more-info, navigate (local path), none. `popup_card` can override full card display options. The badge itself does not open a forecast subscription; the modal card subscribes only while mounted.
+
+## Forecast wind and retired summary (RC10 / RC3)
+
+The card's `show_forecast_wind` defaults to true. Hourly rows show wind speed and gusts in HA's wind unit. Daily SHWM values are the arithmetic mean speed and maximum gust, only if every hour of that local day has a valid value. Zero is valid. Missing metrics are omitted. No extra API calls. The old summary MQTT sensor is removed on refresh via an empty retained discovery message; output 1 still generates fresh text on demand. Check references to the retired entity before updating.
