@@ -1,5 +1,12 @@
 # Changelog
 
+## Frontend 1.0 RC4
+
+- Simplify hourly and daily forecasts: one wind speed value per period, rounded to whole units.
+- Keep gusts in current conditions and preserve all wind data in the engine and weather entity.
+- No Node-RED or YAML changes required. Synthetic HTML and registration checks passed; live HA visual acceptance pending.
+
+
 ## Engine 1.5 RC10 / frontend 1.0 RC3
 
 - Retire redundant MQTT summary sensor and duplicate cached report text; on-demand TTS/PUSH unchanged.
