@@ -33,4 +33,4 @@ Use `custom:shwm-weather-badge` in the view's `badges` list. Options: `entity`, 
 
 ## Forecast wind and retired summary (RC10 / RC3)
 
-The card's `show_forecast_wind` defaults to true. Hourly rows show wind speed and gusts in HA's wind unit. Daily SHWM values are the arithmetic mean speed and maximum gust, only if every hour of that local day has a valid value. Zero is valid. Missing metrics are omitted. No extra API calls. The old summary MQTT sensor is removed on refresh via an empty retained discovery message; output 1 still generates fresh text on demand. Check references to the retired entity before updating.
+The card's `show_forecast_wind` defaults to true. Hourly and daily rows show a single wind speed rounded to a whole unit in HA's wind unit; current conditions still show gusts. Daily SHWM values are the arithmetic mean speed and maximum gust, only if every hour of that local day has a valid value. Zero is valid. Missing metrics are omitted. No extra API calls. The old summary MQTT sensor is removed on refresh via an empty retained discovery message; output 1 still generates fresh text on demand. Check references to the retired entity before updating.
