@@ -2,7 +2,7 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Preview / release candidate:** engine 1.5 RC10 · animated card and badge 1.0 RC3 · dashboard example 1.0 RC3. The engine has been used successfully in the author's Home Assistant. The public export and HACS installation still require an independent end-to-end installation test.
+**Preview / release candidate:** engine 1.5 RC10 · animated card and badge 1.0 RC4 · dashboard example 1.0 RC3. The engine has been used successfully in the author's Home Assistant. The public export and HACS installation still require an independent end-to-end installation test.
 
 ## Downloads
 
@@ -10,7 +10,7 @@ Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lov
 | --- | --- |
 | Node-RED flow (RC10) | [JSON](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/node-red/shwm-weather-advisor.json) |
 | Template weather entity | [YAML](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/home-assistant/weather-template.yaml) |
-| Animated weather card + badge (RC3) | [JavaScript](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/dist/shwm-weather-advisor.js) |
+| Animated weather card + badge (RC4) | [JavaScript](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/dist/shwm-weather-advisor.js) |
 | Single card configuration | [YAML](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/home-assistant/card-example.yaml) |
 | Weather badge configuration | [YAML](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/home-assistant/badge-example.yaml) |
 | Complete dashboard example | [YAML](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/home-assistant/dashboard.yaml) |
@@ -42,7 +42,7 @@ Check that `sensor.shwm_weather_forecast` has state `ready` and forecast attribu
 
 In HACS, open the menu → **Custom repositories** → add `https://github.com/smarthomewithme/shwm-weather-advisor` as **Dashboard** (older versions: Lovelace / Plugin). Download SHWM Animated Weather Card from the default branch. Reload the browser. HACS installs only the JS card; it does not install Node-RED, MQTT or YAML.
 
-Manual alternative: download [the JS file](dist/shwm-weather-advisor.js), put it in `/config/www/shwm-weather-advisor.js`, register `/local/shwm-weather-advisor.js?v=1.0-rc3` as a JavaScript module in dashboard resources, and refresh. Do not register both copies. HACS installation has not yet been live-tested.
+Manual alternative: download [the JS file](dist/shwm-weather-advisor.js), put it in `/config/www/shwm-weather-advisor.js`, register `/local/shwm-weather-advisor.js?v=1.0-rc4` as a JavaScript module in dashboard resources, and refresh. Do not register both copies. HACS installation has not yet been live-tested.
 
 ### 4. Add a card or a complete dashboard
 
@@ -102,4 +102,8 @@ Tap opens the existing full card in a native modal; hold opens HA more-info. Key
 
 ## RC10 / frontend RC3 upgrade
 
-Disable the old flow before importing RC10. The next MQTT refresh removes the obsolete `sensor.shwm_weather_summary` by publishing an empty retained discovery message and clearing its old topics. Check any automations referencing that sensor before upgrading. Text notifications are still generated on demand on output 1. Hourly wind speed and gusts come from Best Match; daily wind is the arithmetic mean of all available hourly speeds for a complete day, and daily gust is the maximum of the complete set of hourly gusts. Missing hours suppress the corresponding daily metric rather than inventing zero. The corrected weather template (commit 711b7b3 or newer) already forwards these forecast fields; no replacement required if installed. Redownload main in HACS for RC3 and refresh the browser. Forecast wind display defaults on; set `show_forecast_wind: false` to hide it. This update has synthetic tests, not live HA acceptance.
+Disable the old flow before importing RC10. The next MQTT refresh removes the obsolete `sensor.shwm_weather_summary` by publishing an empty retained discovery message and clearing its old topics. Check any automations referencing that sensor before upgrading. Text notifications are still generated on demand on output 1. Hourly wind speed and gusts come from Best Match; daily wind is the arithmetic mean of all available hourly speeds for a complete day, and daily gust is the maximum of the complete set of hourly gusts. Missing hours suppress the corresponding daily metric rather than inventing zero. The corrected weather template (commit 711b7b3 or newer) already forwards these forecast fields; no replacement required if installed. Redownload main in HACS for the latest frontend and refresh the browser. Forecast wind display defaults on; set `show_forecast_wind: false` to hide it. This update has synthetic tests, not live HA acceptance.
+
+### Frontend RC4
+
+Hourly and daily forecasts show a single wind speed rounded to a whole unit for readability. Daily speed remains the mean of hourly speeds. Gusts remain visible in current conditions and available in forecast data, but are no longer displayed in the compact forecast rows.
