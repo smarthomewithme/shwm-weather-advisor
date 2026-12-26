@@ -1,0 +1,10 @@
+type: custom:shwm-weather-badge-rc7
+entity: weather.forecast_home
+name: Weather
+language: auto
+animated: true
+show_temperature: true
+tap_action:
+  action: popup
+hold_action:
+  action: more-info
