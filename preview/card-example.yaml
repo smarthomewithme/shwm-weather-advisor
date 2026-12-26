@@ -1,0 +1,7 @@
+type: custom:shwm-weather-card-rc7
+entity: weather.forecast_home
+name: Weather
+language: auto
+card_theme: auto
+scene_mode: auto
+animated: true
