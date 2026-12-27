@@ -1,5 +1,12 @@
 # Changelog
 
+## Frontend 1.0 RC14 / Engine 1.5 RC11
+
+- Badge popup no longer repeats the visible landscape title. Accessible dialog title and close button are retained.
+- Local detected rain overrides model current conditions and scene. Zero rain means no event detected, not necessarily dry weather: conflicting model rain is indicated separately. Automatic paired SHWM binary sensor, explicitly selectable binary sensor and numeric rain-event fallback; unavailable/stale local readings do not override the model. Forecast values are unchanged.
+- Engine requests eight forecast days and computes today plus up to seven future calendar days with full local-day coverage (including DST). Single-family fallback remains labelled; missing days are omitted, not fabricated. When fewer days are available, the frontend displays their count. Existing topics, entity IDs and optional HA template unchanged.
+- 114 browser assertions (94 regression + 20 new) and 62 engine replay checks passed. Live model API and HA installation not tested in this release.
+
 ## Frontend 1.0 RC13
 
 - Custom weather source accepts the engine's existing `sensor.shwm_weather_forecast` (or another sensor with its hourly/daily forecast and expiry schema) directly in cards and badges. No template weather entity or additional forecast API call required. The source's local sensor mapping is used by default, with card-specific overrides taking priority; expired forecasts are withheld and there is no silent fallback to a different weather provider.

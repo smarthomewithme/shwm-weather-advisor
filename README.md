@@ -2,7 +2,7 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Release candidate:** animated card and badge 1.0 RC13 · optional engine 1.5 RC10. The frontend passed 126 browser assertions using the installed module and existing card types. Live HA acceptance of the new frontend remains pending.
+**Release candidate:** animated card and badge 1.0 RC14 · optional engine 1.5 RC11. The frontend passed 114 browser assertions and 62 engine checks using the installed module and existing card types. Live HA acceptance of the new frontend remains pending.
 
 ## Install the card
 
@@ -18,7 +18,7 @@ No extra JavaScript download or Node-RED installation is required. Existing `cus
 
 | Component | Download |
 | --- | --- |
-| Node-RED flow (RC10) | [JSON](node-red/shwm-weather-advisor.json) |
+| Node-RED flow (RC11) | [JSON](node-red/shwm-weather-advisor.json) |
 | Template weather entity | [YAML](home-assistant/weather-template.yaml) |
 | Single card configuration | [YAML](home-assistant/card-example.yaml) |
 | Weather badge configuration | [YAML](home-assistant/badge-example.yaml) |
@@ -27,7 +27,7 @@ No extra JavaScript download or Node-RED installation is required. Existing `cus
 ## What it does
 
 - AIFS and DWD ICON temperature consensus. ICON-EU takes precedence over ICON Global per available hour, so ICON is one family, not two independent votes.
-- Five calendar days including today, with hourly temperatures. The card and optional HA template expose up to four following days and 24 hours.
+- Up to eight calendar days including today, with hourly temperatures. The card and optional HA template expose up to seven following days (when complete model data are available) and 24 hours.
 - Weather conditions, precipitation, humidity, pressure, wind and visibility from Open-Meteo Best Match, not a consensus of those parameters.
 - Optional local HA temperature, humidity and pressure sensors with model fallback.
 - Auto-location and timezone from HA; English or Polish messages.
@@ -86,6 +86,12 @@ hold_action:
 ```
 
 Tap opens the existing full card in a native modal; hold opens HA more-info. Keyboard activation opens the popup, and Escape closes it. An optional `double_tap_action` can navigate to a dashboard path. Tomorrow shows the SHWM forecast's daily mean when a fresh diagnostic sensor is provided, otherwise a dash. The visual editor configures the popup's hourly/daily/current sections directly. Existing nested `popup_card` settings remain compatible. See [badge example](home-assistant/badge-example.yaml). Add the badge from your dashboard's badge picker; the YAML above is optional.
+
+## RC11 engine / RC14 frontend upgrade
+
+Update the Marketplace frontend. The optional Node-RED flow now requests up to eight forecast days and computes today plus up to seven full future calendar days. Back up your existing flow and replace the old instance rather than running duplicates; retain HA server, MQTT broker and local-sensor settings, then click Refresh now. The existing MQTT sensor namespace and weather template are unchanged. If a provider returns fewer complete days, the frontend shows the available count rather than inventing days.
+
+The local rain detector (automatically paired with SHWM station Rain Event when available, or selected explicitly in the card editor) controls observed rain in the card and badge. A zero tipping count is not proof of dry weather: conflicting model rain is labelled as a forecast, while the current label says no rain detected. Forecasts themselves remain unchanged. The popup title is shown only once on the landscape; the close button and accessible dialog name remain.
 
 ## RC10 / frontend RC3 upgrade
 
