@@ -1,5 +1,5 @@
 type: custom:shwm-weather-badge
-entity: weather.forecast_home
+weather_source: default
 name: Weather
 language: auto
 animated: true

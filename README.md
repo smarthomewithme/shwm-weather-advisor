@@ -2,15 +2,15 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Release candidate:** animated card and badge 1.0 RC7 · optional engine 1.5 RC10. The frontend passed 79 browser assertions using the installed module and existing card types. Live Home Assistant Marketplace installation is awaiting acceptance on the author's test instance.
+**Release candidate:** animated card and badge 1.0 RC8 · optional engine 1.5 RC10. The frontend passed 94 browser assertions using the installed module and existing card types. Live Home Assistant Marketplace installation is awaiting acceptance on the author's test instance.
 
 ## Install the card
 
 [Open in Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=smarthomewithme&repository=shwm-weather-advisor&category=plugin)
 
 1. Open the repository in Home Assistant Marketplace and install the latest version. Marketplace installs both the weather card and badge from the same JavaScript module and registers the dashboard resource when resources are UI-managed.
-2. Reload the browser; edit a dashboard, add **SHWM Weather Advisor**, choose an existing `weather.*` entity and save.
-3. Optionally add outdoor sensor readings through the visual editor. Choose one of three presets or customize individual conditions, hourly and daily fields.
+2. Reload the browser; edit a dashboard, add **SHWM Weather Advisor**, leave Weather set to **Default — Home Assistant**, then save. For Node-RED Weather Advisor or another integration, select **Custom** and choose its `weather.*` entity. If HA has no available weather entity, add a weather integration such as Met.no.
+3. Optionally select an individual outdoor sensor to override each default reading in the visual editor. Choose one of three presets or customize individual conditions, hourly and daily fields.
 
 No extra JavaScript download or Node-RED installation is required. Existing `custom:shwm-weather-card` and `custom:shwm-weather-badge` configurations retain their names; RC7 preview types are also accepted. Remove duplicate manually installed preview resources before reloading. On HA versions before 2026.11, add this repository in HACS as Dashboard (Lovelace/Plugin on older releases). If dashboard resources are managed in YAML, follow the Marketplace repair instructions.
 
@@ -49,7 +49,7 @@ Check that `sensor.shwm_weather_forecast` has state `ready` and forecast attribu
 
 ### 3. Choose the optional engine's weather entity
 
-In the Weather Advisor visual editor choose `weather.pogodynka` (or the entity ID Home Assistant assigned), then optionally select the forecast diagnostic sensor. Use the same Marketplace-installed card. No second frontend installation is needed.
+In the Weather Advisor visual editor choose **Custom**, then `weather.pogodynka` (or the entity ID Home Assistant assigned). The standard `sensor.shwm_weather_forecast` diagnostic is detected for `weather.pogodynka`; a different diagnostic sensor can be supplied in advanced YAML as `forecast_sensor`. Use the same Marketplace-installed card. No second frontend installation is needed.
 
 For a separate dedicated dashboard, create an empty dashboard and use its raw configuration editor to paste [dashboard.yaml](home-assistant/dashboard.yaml). Avoid overwriting an existing dashboard. See [configuration](docs/configuration.md), [troubleshooting](docs/troubleshooting.md) and [changelog](CHANGELOG.md).
 

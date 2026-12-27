@@ -1,5 +1,12 @@
 # Changelog
 
+## Frontend 1.0 RC8
+
+- Default weather source automatically selects an available Home Assistant weather entity; no hardcoded placeholder, no second installation. Shows a clear message if none is available.
+- Custom chooses one explicit `weather.*` entity (including an optional Node-RED weather template). The additional-model editor panel is removed. Legacy YAML configurations with explicit sources remain compatible.
+- Per-reading default/override selections are directly visible, including cloud coverage and visibility; unsupported readings are not invented. Existing display presets and appearance retained.
+- 94 browser assertions passed, including unavailable and late-arriving sources, default/custom transitions, sensor reset, and existing configurations. Live HA acceptance pending.
+
 ## Frontend 1.0 RC7
 
 - Marketplace installs the complete animated card and badge in one module, with the canonical existing card/badge types and compatibility aliases for RC7 preview configurations.

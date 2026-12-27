@@ -1,5 +1,7 @@
 # Troubleshooting
 
+- **No available HA weather entity:** Default selects an available weather entity automatically. If none exists or all are unavailable, add or repair a weather integration such as Met.no. For a specific source choose Custom and its `weather.*` entity; a raw `sensor.*` cannot provide the forecast stream.
+
 - **No upper-output message:** click Refresh now first; check lower debug, then Get weather message. The HA sensor request has a five-second fallback. Connect the upper output to a notifier accepting plain-text payloads.
 - **No MQTT forecast sensor:** ensure the HA MQTT integration and discovery are enabled; select the right broker in CONFIG, enable MQTT, deploy and refresh. Check broker and lower debug errors. If HA used a different entity ID, update the template and dashboard.
 - **Pogodynka unavailable:** check forecast sensor state, valid_until and weather_hourly attributes. Ensure HA time and location are correct. Verify template configuration. Never use weather.pogodynka as the optional current-weather source in CONFIG.

@@ -1,10 +1,23 @@
-/* SHWM Animated Weather Card 1.0.0 RC7 | Smart Home With Me */
+/* SHWM Animated Weather Card 1.0.0 RC8 | Smart Home With Me */
 (() => {
   'use strict';
   const TAG = 'shwm-weather-card';
   if (customElements.get(TAG)) return;
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num = v => typeof v === 'number' && Number.isFinite(v);
+  const isWeatherId = id => typeof id==='string' && /^weather\.[a-z0-9_]+$/.test(id);
+  const availableWeather = (h,id) => isWeatherId(id)&&!!h?.states?.[id]&&!['unknown','unavailable'].includes(h.states[id].state);
+  // New cards use automatic selection, including when HA supplies hass after setConfig.
+  // Existing deliberately configured entities and legacy multi-source YAML stay compatible.
+  const sourceMode = c => ['default','custom'].includes(c?.weather_source)?c.weather_source:
+    (!isWeatherId(c?.entity)||(c.entity==='weather.forecast_home'&&!c.forecast_sensor&&!c.weather_sources?.length)?'default':'custom');
+  function defaultWeather(h,preferred='',current=''){
+    const ids=Object.keys(h?.states||{}).filter(id=>availableWeather(h,id));
+    for(const id of [preferred,'weather.forecast_home','weather.home',current])if(ids.includes(id))return id;
+    const score=id=>{const f=Number(h.states[id].attributes?.supported_features)||0;return Number(!!(f&1))+Number(!!(f&2));};
+    return ids.sort((a,b)=>score(b)-score(a)||a.localeCompare(b))[0]||'';
+  }
+  const effectiveWeather = (c,h,current='') => sourceMode(c)==='default'?defaultWeather(h,c.entity,current):isWeatherId(c?.entity)?c.entity:'';
   const time = r => Date.parse(r?.datetime);
   const dictionaries = {
     pl: {hourly:'Najbliższe 24 godziny', daily:'Najbliższe dni', humidity:'Wilgotność',pressure:'Ciśnienie',wind:'Wiatr',gust:'Porywy',visibility:'Widzialność',cloud:'Zachmurzenie',rain:'Ryzyko opadów',bearing:'Kierunek wiatru',updated:'Aktualizacja prognozy',agreement:'Zgodność modeli jutro',high:'Wysoka',medium:'Umiarkowana',low:'Niska',single:'Jedna rodzina',unconfirmed:'Niepotwierdzona',unknown:'Brak danych',missing:'Encja pogody niedostępna',waiting:'Oczekiwanie na prognozę…',empty:'Brak dostępnej prognozy',now:'Teraz',max:'Maks.',min:'Min.',precip:'Opady',today:'Dziś',tomorrow:'Jutro',source:'Dane prognostyczne', model:'Model pogodowy'},
@@ -35,9 +48,11 @@
     ['rain_event','weather-rainy','Opad bieżący','Rain event','mm'],
     ['total_rain','water','Licznik deszczu','Rain counter','mm'],
     ['uv_index','weather-sunny-alert','Indeks UV','UV index',''],
-    ['illuminance','brightness-6','Natężenie światła','Illuminance','lx']
+    ['illuminance','brightness-6','Natężenie światła','Illuminance','lx'],
+    ['visibility','eye-outline','Widzialność','Visibility','km'],
+    ['cloud','cloud-outline','Zachmurzenie','Cloud cover','%']
   ];
-  const CURRENT_FIELDS=[...STATION_FIELDS.map(([key,i,pl,en])=>[key,pl,en]),['condition','Stan pogody','Weather condition'],['visibility','Widzialność','Visibility'],['cloud','Zachmurzenie','Cloud cover'],['rain_chance','Ryzyko opadów','Precipitation chance']];
+  const CURRENT_FIELDS=[...STATION_FIELDS.map(([key,i,pl,en])=>[key,pl,en]),['condition','Stan pogody','Weather condition'],['rain_chance','Ryzyko opadów','Precipitation chance']];
   const FORECAST_FIELDS=[['temperature','Temperatura','Temperature'],['condition','Ikona pogody','Weather icon'],['probability','Ryzyko opadów','Precipitation chance'],['precipitation','Ilość opadów','Precipitation amount'],['wind_speed','Wiatr','Wind'],['wind_gust','Porywy','Wind gusts'],['wind_bearing','Kierunek wiatru','Wind direction'],['humidity','Wilgotność','Humidity'],['cloud_coverage','Zachmurzenie','Cloud cover'],['uv_index','Indeks UV','UV index']];
   const fieldEnabled=(c,section,key)=>Array.isArray(c[section+'_fields'])?c[section+'_fields'].includes(key):section==='current'||(key==='wind_speed'?c.show_forecast_wind!==false:['temperature','condition','probability',...(section==='hourly'?['precipitation']:[])].includes(key));
   const fieldsFor=(c,section)=> (section==='current'?CURRENT_FIELDS:FORECAST_FIELDS).map(x=>x[0]).filter(k=>fieldEnabled(c,section,k));
@@ -47,7 +62,7 @@
     temperature:['temperature','temperature_unit'],humidity:['humidity',null,'%'],
     pressure:['pressure','pressure_unit'],wind_speed:['wind_speed','wind_speed_unit'],
     wind_gust:['wind_gust_speed','wind_speed_unit'],wind_bearing:['wind_bearing',null,'°'],
-    uv_index:['uv_index',null,''],illuminance:['illuminance','illuminance_unit']
+    uv_index:['uv_index',null,''],illuminance:['illuminance','illuminance_unit'],visibility:['visibility','visibility_unit'],cloud:['cloud_coverage',null,'%']
   };
   const STATION_SUFFIX={
     temperature:'validated_temperature',humidity:'validated_humidity',wind_speed:'validated_wind_speed',
@@ -56,13 +71,13 @@
   };
   const VALID_UNITS={temperature:['°C','°F','K'],humidity:['%'],pressure:['hPa','mbar','Pa','kPa','bar','inHg','mmHg','psi'],
     wind_speed:['km/h','m/s','mph','kn','kt','ft/s'],wind_gust:['km/h','m/s','mph','kn','kt','ft/s'],
-    wind_bearing:['°'],rain_event:['mm','cm','in'],total_rain:['mm','cm','in'],uv_index:['','UV index','UV'],illuminance:['lx','lx/m²','klx','lux']};
+    wind_bearing:['°'],rain_event:['mm','cm','in'],total_rain:['mm','cm','in'],uv_index:['','UV index','UV'],illuminance:['lx','lx/m²','klx','lux'],visibility:['km','mi','m','ft','yd'],cloud:['%']};
   function sensorValue(sensor,key) {
     if(!sensor||typeof sensor.state!=='string'||!sensor.state.trim()||!Number.isFinite(Number(sensor.state)))return null;
     const u=sensor.attributes?.unit_of_measurement??'';
     if(!VALID_UNITS[key]?.includes(u))return null;
     const v=Number(sensor.state);
-    if((key==='humidity'&&(v<0||v>100))||(['wind_speed','wind_gust','rain_event','total_rain','uv_index','illuminance','pressure'].includes(key)&&v<0)||(key==='wind_bearing'&&(v<0||v>360)))return null;
+    if((['humidity','cloud'].includes(key)&&(v<0||v>100))||(['wind_speed','wind_gust','rain_event','total_rain','uv_index','illuminance','pressure','visibility'].includes(key)&&v<0)||(key==='wind_bearing'&&(v<0||v>360)))return null;
     return {value:v,unit:u,origin:'local'};
   }
   function readingFor(key,stationConfig,h,weather,good,displayUnit) {
@@ -80,7 +95,7 @@
       const [attr,unitAttr,fixed]=spec;const raw=weather[attr];
       const u=unitAttr?(weather[unitAttr]||(key==='temperature'?displayUnit:key==='wind_speed'||key==='wind_gust'?h.config?.unit_system?.wind_speed:undefined)):fixed;
       if(key==='wind_bearing'&&typeof raw==='string'&&/^(N|NNE|NE|ENE|E|ESE|SE|SSE|S|SSW|SW|WSW|W|WNW|NW|NNW)$/i.test(raw))return {value:raw.toUpperCase(),unit:'',origin:'weather'};
-      if(num(raw)&&VALID_UNITS[key].includes(u??'')&&!(key==='humidity'&&(raw<0||raw>100))&&!(key==='wind_bearing'&&(raw<0||raw>360))&&!(key!=='temperature'&&raw<0))return {value:raw,unit:u??'',origin:'weather'};
+      if(num(raw)&&VALID_UNITS[key].includes(u??'')&&!(['humidity','cloud'].includes(key)&&(raw<0||raw>100))&&!(key==='wind_bearing'&&(raw<0||raw>360))&&!(key!=='temperature'&&raw<0))return {value:raw,unit:u??'',origin:'weather'};
     }
     return {value:null,unit:'',origin:'missing',configured};
   }
@@ -170,27 +185,34 @@
         }
       });
       this._forecasts={};this._subscriptions=[];this._generation=0;this._errors={};this._signature='';}
-    setConfig(config){if(!config || typeof config.entity!=='string'||!/^weather\.[a-z0-9_]+$/.test(config.entity))throw new Error('Specify a weather entity (entity: weather.pogodynka)');this._config={name:'',language:'auto',animated:true,card_theme:'auto',scene_mode:'auto',show_hourly:true,show_daily:true,show_details:true,show_consensus:true,show_forecast_wind:true,hourly_hours:24,daily_days:5,...config};
+    setConfig(config){if(!config||typeof config!=='object')throw new Error('Invalid weather card configuration');this._sourceConfig={...config};this._autoWeather=sourceMode(config)==='default';this._config={name:'',language:'auto',animated:true,card_theme:'auto',scene_mode:'auto',show_hourly:true,show_daily:true,show_details:true,show_consensus:true,show_forecast_wind:true,hourly_hours:24,daily_days:5,...config};
       delete this._config.sky_style;
-      this._primaryEntity=config.entity;
-      const seen=new Set([config.entity]);
-      this._sources=[{entity:config.entity,label:typeof config.primary_label==='string'?config.primary_label:''}];
-      if(Array.isArray(config.weather_sources))for(const item of config.weather_sources.slice(0,12)){
+      this._config.entity=effectiveWeather(config,this._hass);
+      this._primaryEntity=this._config.entity;
+      const seen=new Set([this._primaryEntity]);
+      this._sources=[{entity:this._primaryEntity,label:typeof config.primary_label==='string'?config.primary_label:''}];
+      if(!this._autoWeather&&Array.isArray(config.weather_sources))for(const item of config.weather_sources.slice(0,12)){
         if(item&&typeof item.entity==='string'&&/^weather\.[a-z0-9_]+$/.test(item.entity)&&!seen.has(item.entity)){
           seen.add(item.entity);this._sources.push({entity:item.entity,label:typeof item.label==='string'?item.label:''});
         }
       }
       this._stop();this._signature='';this._render();this._sync();}
-    set hass(hass){this._hass=hass;this._sync();this._render();}
+    set hass(hass){this._hass=hass;
+      if(this._autoWeather&&this._config){
+        const id=effectiveWeather(this._sourceConfig,hass,this._config.entity);
+        if(id!==this._config.entity){this._stop();this._config={...this._config,entity:id};this._primaryEntity=id;this._sources=[{entity:id,label:''}];this._signature='';}
+      }
+      this._sync();this._render();
+    }
     connectedCallback(){this._sync();this._render();if(typeof ResizeObserver==='function'){this._resizeObserver?.disconnect();this._resizeObserver=new ResizeObserver(()=>this._render());this._resizeObserver.observe(this._body);}}
     disconnectedCallback(){this._resizeObserver?.disconnect();this._stop();}
     getCardSize(){return 9;}
     getGridOptions(){return {columns:12,min_columns:6,rows:'auto',min_rows:4};}
     static getConfigElement(){return document.createElement(EDITOR);}
-    static getStubConfig(hass){const states=hass?.states||{},ids=Object.keys(states).filter(k=>k.startsWith('weather.'));return {entity:ids.find(k=>!['unknown','unavailable'].includes(states[k].state))||ids[0]||'weather.forecast_home'};}
+    static getStubConfig(){return {weather_source:'default'};}
     _stop(){this._generation++;for(const unsub of this._subscriptions.splice(0)){try{Promise.resolve(unsub()).catch(()=>{});}catch{}}this._key=null;this._forecasts={};this._errors={};if(this._retry){clearTimeout(this._retry);this._retry=null;}}
     _sync(){const h=this._hass,c=this._config;if(!this.isConnected||!h||!c)return;const entity=h.states?.[c.entity];if(!entity||['unavailable','unknown'].includes(entity.state)){if(this._key)this._stop();return;}const conn=h.connection;if(!conn?.subscribeMessage)return;const flags=Number(entity.attributes?.supported_features)||0;const key=`${c.entity}|${flags}|${c.show_hourly}|${c.show_daily}`;if(key===this._key&&conn===this._connection)return;this._stop();this._key=key;this._connection=conn;const generation=this._generation;for(const [kind,bit,show] of [['hourly',2,c.show_hourly],['daily',1,c.show_daily]]){if(!show)continue;if(flags&&!(flags&bit)){this._errors[kind]=true;continue;}Promise.resolve().then(()=>conn.subscribeMessage(event=>{if(generation!==this._generation||!this.isConnected)return;this._forecasts[kind]=Array.isArray(event?.forecast)?event.forecast:[];delete this._errors[kind];this._render();},{type:'weather/subscribe_forecast',entity_id:c.entity,forecast_type:kind})).then(unsub=>{if(generation!==this._generation||!this.isConnected){try{Promise.resolve(unsub()).catch(()=>{});}catch{}}else this._subscriptions.push(unsub);}).catch(()=>{if(generation!==this._generation)return;this._errors[kind]=true;this._render();if(!this._retry)this._retry=setTimeout(()=>{this._retry=null;if(generation!==this._generation||!this.isConnected)return;this._key=null;this._sync();},60000);});}}
-    _render(){const c=this._config,h=this._hass;if(!c||!h)return;const entity=h.states?.[c.entity], a=entity?.attributes||{}, lang=(c.language==='auto'?(h.locale?.language||h.language||'en'):c.language).toLowerCase().startsWith('pl')?'pl':'en', d=dictionaries[lang], locale=lang==='pl'?'pl-PL':'en-GB';const zone=h.config?.time_zone;const dateFormat=(t,opts)=>{try{return new Intl.DateTimeFormat(locale,{...opts,timeZone:zone}).format(t);}catch{return new Intl.DateTimeFormat(locale,opts).format(t);}};const format=(v,dec=1)=>num(v)?new Intl.NumberFormat(locale,{maximumFractionDigits:dec}).format(v):'—';const unit=a.temperature_unit||h.config?.unit_system?.temperature||'°C';const cn=v=>conditions[v]?.[lang==='pl'?0:1]||d.unknown;const title=c.name||a.friendly_name||c.entity;const good=entity&&!['unknown','unavailable'].includes(entity.state);const clean=(kind)=> (this._forecasts[kind]||[]).filter(r=>r&&num(r.temperature)&&Number.isFinite(time(r))).sort((a,b)=>time(a)-time(b));const hours=clean('hourly').filter(r=>time(r)>=Date.now()-3600000).slice(0,Math.max(1,Math.min(24,Number(c.hourly_hours)||24)));const days=clean('daily').slice(0,Math.max(1,Math.min(7,Number(c.daily_days)||5)));const diag=c.forecast_sensor&&h.states?.[c.forecast_sensor];const da=diag?.attributes||{};const fresh=diag&&!['unknown','unavailable'].includes(diag.state)&&Date.parse(da.valid_until)>Date.now();const upcoming=hours[0];const sunState=h.states?.['sun.sun']?.state;
+    _render(){const c=this._config,h=this._hass;if(!c||!h)return;const entity=h.states?.[c.entity], a=entity?.attributes||{}, lang=(c.language==='auto'?(h.locale?.language||h.language||'en'):c.language).toLowerCase().startsWith('pl')?'pl':'en', d=dictionaries[lang], locale=lang==='pl'?'pl-PL':'en-GB';const zone=h.config?.time_zone;const dateFormat=(t,opts)=>{try{return new Intl.DateTimeFormat(locale,{...opts,timeZone:zone}).format(t);}catch{return new Intl.DateTimeFormat(locale,opts).format(t);}};const format=(v,dec=1)=>num(v)?new Intl.NumberFormat(locale,{maximumFractionDigits:dec}).format(v):'—';const unit=a.temperature_unit||h.config?.unit_system?.temperature||'°C';const cn=v=>conditions[v]?.[lang==='pl'?0:1]||d.unknown;const title=c.name||a.friendly_name||c.entity||(lang==='pl'?'Pogoda':'Weather');const good=entity&&!['unknown','unavailable'].includes(entity.state);const clean=(kind)=> (this._forecasts[kind]||[]).filter(r=>r&&num(r.temperature)&&Number.isFinite(time(r))).sort((a,b)=>time(a)-time(b));const hours=clean('hourly').filter(r=>time(r)>=Date.now()-3600000).slice(0,Math.max(1,Math.min(24,Number(c.hourly_hours)||24)));const days=clean('daily').slice(0,Math.max(1,Math.min(7,Number(c.daily_days)||5)));const diagId=c.forecast_sensor||(c.entity==='weather.pogodynka'?'sensor.shwm_weather_forecast':'');const diag=diagId&&h.states?.[diagId];const da=diag?.attributes||{};const fresh=diag&&!['unknown','unavailable'].includes(diag.state)&&Date.parse(da.valid_until)>Date.now();const upcoming=hours[0];const sunState=h.states?.['sun.sun']?.state;
       const theme=['light','dark'].includes(c.card_theme)?c.card_theme:'auto';
       this.shadowRoot.querySelector('ha-card').dataset.theme=theme;
       const currentOn=k=>fieldEnabled(c,'current',k),hourOn=k=>fieldEnabled(c,'hourly',k),dayOn=k=>fieldEnabled(c,'daily',k);
@@ -208,9 +230,9 @@
       const bodyStyle=getComputedStyle(this._body),innerWidth=Math.max(0,Math.round(this._body.clientWidth-parseFloat(bodyStyle.paddingLeft||0)-parseFloat(bodyStyle.paddingRight||0)));const signature=JSON.stringify([innerWidth,c,lang,zone,good,entity?.state,a,hours,days,this._errors,!!fresh,fresh?da.updated:null,fresh?da.days:null,sunState,tempReading,stationRows,sourceHtml]);if(signature===this._signature)return;this._signature=signature;const scroll=this._body.querySelector('.hour-scroll')?.scrollLeft||0;
       
       const metric=(symbol,label,val,origin,source)=>`<div class="metric ${origin?'origin-'+origin:''}"><ha-icon icon="mdi:${symbol}"></ha-icon><div><div class="metric-label">${esc(label)}</div><div class="metric-value">${esc(val)}</div>${source?`<div class="metric-origin">${esc(source)}</div>`:''}</div></div>`;
-      const extras=[['visibility','eye-outline',d.visibility,a.visibility,a.visibility_unit||''],['cloud','cloud-outline',d.cloud,a.cloud_coverage,'%'],['rain_chance','umbrella-outline',d.rain,upcoming?.precipitation_probability,'%']].filter(x=>currentOn(x[0])&&good&&num(x[3])).map(([k,i,label,v,u])=>[i,label,format(v)+(u?' '+u:''),'weather',lang==='pl'?'Pogoda HA':'HA weather']);
+      const extras=[['rain_chance','umbrella-outline',lang==='pl'?'Ryzyko opadów (godzinowe)':'Hourly precipitation chance',upcoming?.precipitation_probability,'%']].filter(x=>currentOn(x[0])&&good&&num(x[3])).map(([k,i,label,v,u])=>[i,label,format(v)+(u?' '+u:''),'weather',lang==='pl'?'Pogoda HA':'HA weather']);
       const stationHtml=c.show_details&&(stationRows.length||extras.length)?`<div class="station-section"><div class="section-title"><span class="station-heading"><ha-icon icon="mdi:gauge"></ha-icon>${lang==='pl'?'Warunki obecnie':'Current conditions'}</span><span class="station-note">${lang==='pl'?'Źródło pod każdą wartością':'Source under each value'}</span></div><div class="metric-grid">${[...stationRows,...extras].map(x=>metric(...x)).join('')}</div></div>`:'';
-      if(!good){this._body.innerHTML=sourceHtml+`<div class="name">${esc(title)}</div><div class="notice">${esc(d.missing)}</div>${currentOn('temperature')&&tempReading.value!==null?`<div class="temp">${esc(format(tempReading.value))}${esc(tempReading.unit)}</div><div class="metric-origin">${esc(originText(tempReading))}</div>`: ''}`+stationHtml;return;}
+      if(!good){this._body.innerHTML=sourceHtml+`<div class="name">${esc(title)}</div><div class="notice">${esc(this._autoWeather?(lang==='pl'?'Brak dostępnej encji pogody w HA. Dodaj integrację pogodową (np. Met.no) lub sprawdź jej dostępność.':'No available HA weather entity. Add a weather integration (e.g. Met.no) or check its availability.'):d.missing)}</div>${currentOn('temperature')&&tempReading.value!==null?`<div class="temp">${esc(format(tempReading.value))}${esc(tempReading.unit)}</div><div class="metric-origin">${esc(originText(tempReading))}</div>`: ''}`+stationHtml;return;}
       const scenic=true;
       const sourceName=this._sources?.find(s=>s.entity===c.entity)?.label||a.friendly_name||c.entity;
       const label=this._sources?.length>1?sourceName:title;
@@ -257,17 +279,15 @@
       const pl=this._lang(),t=(p,e)=>pl?p:e;
       const states=h.states||{},ids=Object.keys(states).sort();
       const names=id=>states[id]?.attributes?.friendly_name||id;
-      const weather=ids.filter(id=>/^weather\.[a-z0-9_]+$/.test(id));
+      const weather=ids.filter(isWeatherId);
+      const mode=sourceMode(c),resolved=effectiveWeather(c,h),weatherReady=availableWeather(h,resolved);
       const sensorIds=ids.filter(id=>/^sensor\.[a-z0-9_]+$/.test(id));
       const stations=sensorIds.filter(id=>id.endsWith('_validated_temperature')).map(id=>id.slice(0,-'validated_temperature'.length)).filter(prefix=>states[prefix+'validated_humidity']&&states[prefix+'validated_wind_speed']);
-      const signature=JSON.stringify([c,pl,weather.map(id=>[id,names(id)]),sensorIds.map(id=>[id,names(id),states[id]?.attributes?.unit_of_measurement]),stations]);
+      const signature=JSON.stringify([c,pl,weather.map(id=>[id,names(id),availableWeather(h,id)]),resolved,sensorIds.map(id=>[id,names(id),states[id]?.attributes?.unit_of_measurement]),stations]);
       if(this._sig===signature)return;this._sig=signature;
       const openGroups=new Set([...this.shadowRoot.querySelectorAll('details[open]')].map(e=>e.dataset.group));
       const opened=key=>openGroups.has(key)?'open':'';
       const options=(list,value,empty)=> (empty!==null?'<option value="">'+esc(empty)+'</option>':'')+([...new Set([...list,...(value&&!list.includes(value)?[value]:[])])].map(id=>'<option value="'+esc(id)+'" '+(id===value?'selected':'')+'>'+esc(names(id)+(names(id)!==id?' · '+id:''))+'</option>').join(''));
-      const sources=(Array.isArray(c.weather_sources)?c.weather_sources:[]).filter(x=>x&&typeof x.entity==='string'&&/^weather\.[a-z0-9_]+$/.test(x.entity));
-      const diagnostics=sensorIds.filter(id=>Array.isArray(states[id]?.attributes?.days)&&typeof states[id]?.attributes?.valid_until==='string');
-      const others=weather.filter(id=>id!==c.entity&&!sources.some(s=>s.entity===id));
       const toggle=(key,checked,label)=>'<label class="toggle"><input type="checkbox" data-config="'+key+'" '+(checked?'checked':'')+'>'+esc(label)+'</label>';
       const choices=(section,list)=>'<div class="checks">'+list.map(([key,p,e])=>'<label class="toggle"><input type="checkbox" data-field-section="'+section+'" data-field="'+key+'" '+(fieldEnabled(c,section,key)?'checked':'')+'>'+esc(t(p,e))+'</label>').join('')+'</div>';
       const opts=(values,current)=>values.map(([value,p,e])=>'<option value="'+esc(value)+'" '+(String(current)===String(value)?'selected':'')+'>'+esc(t(p,e))+'</option>').join('');
@@ -275,17 +295,18 @@
       const field=(key,i,p,e)=>{
         const id=c.station_sensors?.[key]||'';
         const candidates=sensorIds.filter(x=>VALID_UNITS[key]?.includes(states[x]?.attributes?.unit_of_measurement??'')&&(key!=='uv_index'||states[x]?.attributes?.unit_of_measurement||/uv|ultraviolet/i.test(x+' '+names(x))));
-        return '<label>'+esc(t(p,e))+'<select data-sensor="'+esc(key)+'">'+options(candidates,id,WEATHER_FIELDS[key]?t('Automatycznie z pogody (jeśli dostępne)','Automatic from weather (if available)'):t('Nie pokazuj — wymaga czujnika','Hide — requires a sensor'))+'</select></label>';
+        return '<label>'+esc(t(p,e))+'<select data-sensor="'+esc(key)+'">'+options(candidates,id,WEATHER_FIELDS[key]?(mode==='default'?t('Domyślnie — pogoda HA','Default — HA weather'):t('Domyślnie — wybrana pogoda','Default — selected weather')):t('Domyślnie — brak danych bez czujnika','Default — no data without sensor'))+'</select></label>';
       };
       this.shadowRoot.innerHTML='<style>:host{display:block;color:var(--primary-text-color);font:inherit}*{box-sizing:border-box}.editor{display:grid;gap:14px;padding:12px 0}.group{display:grid;gap:9px;padding:12px;border:1px solid var(--divider-color,#8886);border-radius:12px}.group h3{margin:0;font-size:15px}.note{font-size:12px;color:var(--secondary-text-color);line-height:1.45;margin:0}label{display:grid;gap:4px;min-width:0;font-size:12px;font-weight:600}select,input,button{width:100%;min-width:0;color:var(--primary-text-color);font:inherit;border:1px solid var(--divider-color,#8886);background:var(--card-background-color,#fff);padding:9px;border-radius:8px}button{cursor:pointer}select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--primary-color,#428acb);outline-offset:1px}.row{display:flex;align-items:center;gap:8px}.row span{flex:1;overflow-wrap:anywhere}.row button{width:auto}details summary{cursor:pointer;padding:7px 0;font-weight:600}.fields{display:grid;gap:8px;margin-top:8px}.toggle{display:flex;align-items:center;gap:8px}.toggle input{width:auto;accent-color:var(--primary-color,#428acb);flex:none}.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}.checks .toggle{font-weight:500;min-height:30px;background:color-mix(in srgb,var(--primary-text-color) 4%,transparent);padding:5px 7px;border-radius:7px}.checks .toggle input{margin:0}.group details>summary{font-size:13px}.select-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.group details .checks{margin-top:7px}.presets{display:flex;flex-wrap:wrap;gap:6px}.presets button{width:auto;flex:1;font-size:12px;font-weight:600}.count{font-size:11px;color:var(--secondary-text-color);font-weight:400}</style>'+
-        '<div class="editor"><div class="group"><h3>1 · '+t('Źródło pogody','Weather source')+'</h3><p class="note">'+t('Wybierz istniejącą encję weather. Bez stacji działa od razu.','Choose an existing weather entity. A station is not required.')+'</p>'+
-        '<label>'+t('Pogoda','Weather')+'<select data-config="entity">'+options(weather,c.entity,null)+'</select></label>'+
-        '<label>'+t('Nazwa karty','Card title')+'<input data-config="name" value="'+esc(c.name||'')+'"></label>'+
-        '<details data-group="advanced" '+opened('advanced')+'><summary>'+t('Dodatkowe modele (opcjonalnie)','Additional models (optional)')+'</summary><label>'+t('Dodatkowe źródło prognozy','Add forecast source')+'<select data-add-source>'+options(others,'',t('Wybierz opcjonalnie','Optional'))+'</select></label>'+
-        '<label>'+t('Diagnostyka modeli SHWM (opcjonalnie)','SHWM model diagnostics (optional)')+'<select data-config="forecast_sensor">'+options(diagnostics,c.forecast_sensor||'',t('Brak','None'))+'</select></label>'+sources.map(s=>'<div class="row"><span>'+esc(s.label||names(s.entity))+'</span><button type="button" data-remove-source="'+esc(s.entity)+'">'+t('Usuń','Remove')+'</button></div>').join('')+'</details></div>'+
-        '<div class="group"><h3>2 · '+t('Własna stacja pogodowa (opcjonalna)','Your weather station (optional)')+'</h3><p class="note">'+t('Czujniki lokalne mają pierwszeństwo. Brak lub niedostępność czujnika uruchamia dane z wybranej encji weather.','Local readings take priority. Missing or unavailable readings use the selected weather entity.')+'</p>'+
-        (stations.length?'<label>'+t('Wykryta stacja SHWM','Detected SHWM station')+'<select data-station><option value="">'+t('Wybierz, aby podłączyć','Select to connect')+'</option>'+stations.map(prefix=>'<option value="'+esc(prefix)+'" '+(c.station_sensors?.temperature===prefix+'validated_temperature'?'selected':'')+'>'+esc(names(prefix+'validated_temperature'))+' · '+esc(prefix.slice(7,-1))+'</option>').join('')+'</select></label>':'')+
-        '<details data-group="sensors" '+opened('sensors')+'><summary>'+t('Przypisz własne czujniki','Assign custom sensors')+'</summary><div class="fields">'+STATION_FIELDS.map(x=>field(...x)).join('')+'</div></details><button type="button" data-clear-station>'+t('Korzystaj wyłącznie z pogody HA','Use HA weather only')+'</button></div>'+
+        '<div class="editor"><div class="group"><h3>1 · '+t('Źródło pogody','Weather source')+'</h3>'+
+        select('weather_source',t('Pogoda','Weather'),[['default','Domyślnie — Home Assistant','Default — Home Assistant'],['custom','Własne źródło','Custom']],mode)+
+        (mode==='custom'?'<label>'+t('Encja pogody','Weather entity')+'<select data-config="entity">'+options(weather,c.entity||'',t('Wybierz encję weather','Select a weather entity'))+'</select></label>':'')+
+        '<p class="note">'+esc(weatherReady?t('Aktywne źródło: ','Active source: ')+names(resolved)+' · '+resolved:t('Brak dostępnej encji pogody. Dodaj integrację np. Met.no lub sprawdź wybrane źródło.','No available weather entity. Add a weather integration such as Met.no or check your selected source.'))+'</p>'+
+        '<label>'+t('Nazwa karty','Card title')+'<input data-config="name" value="'+esc(c.name||'')+'"></label></div>'+
+        '<div class="group"><h3>2 · '+t('Własna stacja pogodowa (opcjonalna)','Your weather station (optional)')+'</h3><p class="note">'+t('Każda wartość domyślnie pochodzi z wybranej pogody, jeśli jest dostępna. Wybierz własny czujnik tylko tam, gdzie chcesz ją zastąpić.','Each value uses the selected weather source by default, where available. Select a custom sensor only for readings you want to override.')+'</p>'+
+        (stations.length?'<label>'+t('Wykryta stacja SHWM (opcjonalnie)','Detected SHWM station (optional)')+'<select data-station><option value="">'+t('Wybierz, aby podłączyć','Select to connect')+'</option>'+stations.map(prefix=>'<option value="'+esc(prefix)+'" '+(c.station_sensors?.temperature===prefix+'validated_temperature'?'selected':'')+'>'+esc(names(prefix+'validated_temperature'))+' · '+esc(prefix.slice(7,-1))+'</option>').join('')+'</select></label>':'')+
+        '<div class="fields">'+STATION_FIELDS.map(x=>field(...x)).join('')+'</div>'+
+        (Object.keys(c.station_sensors||{}).length?'<button type="button" data-clear-station>'+t('Przywróć domyślne czujniki','Restore default readings')+'</button>':'')+'</div>'+
         '<div class="group"><h3>3 · '+t('Co pokazywać?','What to show?')+'</h3><p class="note">'+t('Domyślnie karta jest gotowa. Zaznacz tylko potrzebne dane — brakujące wartości nie są wymyślane.','Ready by default. Keep only the data you need; missing values are never invented.')+'</p><div class="presets"><button type="button" data-preset="compact">'+t('Kompaktowa','Compact')+'</button><button type="button" data-preset="standard">'+t('Standardowa','Standard')+'</button><button type="button" data-preset="all">'+t('Wszystkie dane','All data')+'</button></div>'+
         '<details data-group="current" '+opened('current')+'><summary>'+t('Warunki obecnie','Current conditions')+' <span class="count">('+fieldsFor(c,'current').length+'/'+CURRENT_FIELDS.length+')</span></summary>'+toggle('show_details',c.show_details!==false,t('Pokaż sekcję pomiarów','Show current measurements'))+choices('current',CURRENT_FIELDS)+'</details>'+
         '<details data-group="hourly" '+opened('hourly')+'><summary>'+t('Najbliższe godziny','Upcoming hours')+'</summary>'+toggle('show_hourly',c.show_hourly!==false,t('Pokaż prognozę godzinową','Show hourly forecast'))+select('hourly_hours',t('Liczba godzin','Number of hours'),[6,12,24].map(n=>[n,n,n]),c.hourly_hours||24)+choices('hourly',FORECAST_FIELDS)+'</details>'+
@@ -296,21 +317,24 @@
       const el=e.target,c=this._config,h=this._hass;if(!c||!h)return;
       const next={...c};
       if(el.hasAttribute('data-config')){
-        const key=el.dataset.config;if(!['entity','name','card_theme','scene_mode','animated','forecast_sensor','show_details','show_hourly','show_daily','hourly_hours','daily_days'].includes(key))return;
-        if(key==='entity'&&!/^weather\.[a-z0-9_]+$/.test(el.value))return;
+        const key=el.dataset.config;if(!['weather_source','entity','name','card_theme','scene_mode','animated','show_details','show_hourly','show_daily','hourly_hours','daily_days'].includes(key))return;
+        if(key==='entity'&&el.value&&!isWeatherId(el.value))return;
+        if(key==='weather_source'&&!['default','custom'].includes(el.value))return;
         if(key==='card_theme'&&!['auto','light','dark'].includes(el.value))return;
         if(key==='scene_mode'&&!['auto','day','night'].includes(el.value))return;
         next[key]=el.type==='checkbox'?el.checked:['hourly_hours','daily_days'].includes(key)?Number(el.value):el.value;
         delete next.sky_style;
-        if(key==='entity'&&el.value!==c.entity){delete next.forecast_sensor;if(Array.isArray(next.weather_sources))next.weather_sources=next.weather_sources.filter(s=>s?.entity!==next.entity);} if(key==='forecast_sensor'&&!el.value)delete next.forecast_sensor;
+        if(key==='weather_source'){
+          delete next.weather_sources;delete next.primary_label;delete next.forecast_sensor;
+          if(el.value==='default')delete next.entity;
+          else next.entity=effectiveWeather(c,h)||defaultWeather(h);
+        }
+        if(key==='entity'){next.weather_source='custom';delete next.weather_sources;delete next.primary_label;if(el.value!==c.entity)delete next.forecast_sensor;}
       }else if(el.hasAttribute('data-field-section')){
         const section=el.dataset.fieldSection,key=el.dataset.field;
         if(!['current','hourly','daily'].includes(section)||!(section==='current'?CURRENT_FIELDS:FORECAST_FIELDS).some(x=>x[0]===key))return;
         const chosen=new Set(fieldsFor(c,section));if(el.checked)chosen.add(key);else chosen.delete(key);
         next[section+'_fields']=[...chosen];
-      }else if(el.hasAttribute('data-add-source')){
-        if(!/^weather\.[a-z0-9_]+$/.test(el.value)||el.value===c.entity)return;
-        next.weather_sources=[...(Array.isArray(c.weather_sources)?c.weather_sources:[]).filter(s=>s?.entity!==el.value),{entity:el.value}].slice(0,12);
       }else if(el.hasAttribute('data-sensor')){
         const key=el.dataset.sensor;if(!STATION_FIELDS.some(x=>x[0]===key))return;
         next.station_sensors={...c.station_sensors};if(el.value&&/^sensor\.[a-z0-9_]+$/.test(el.value))next.station_sensors[key]=el.value;else delete next.station_sensors[key];
@@ -328,8 +352,7 @@
         else if(preset==='all'){next.current_fields=CURRENT_FIELDS.map(x=>x[0]);next.hourly_fields=FORECAST_FIELDS.map(x=>x[0]);next.daily_fields=FORECAST_FIELDS.map(x=>x[0]);next.hourly_hours=24;next.daily_days=7;}
         else return;
         this._emit(next);
-      }else if(el.hasAttribute('data-remove-source'))this._emit({...c,weather_sources:(c.weather_sources||[]).filter(s=>s?.entity!==el.dataset.removeSource)});
-      else if(el.hasAttribute('data-clear-station'))this._emit({...c,station_sensors:{}});
+      }else if(el.hasAttribute('data-clear-station'))this._emit({...c,station_sensors:{}});
     }
   }
   if(!customElements.get(EDITOR))customElements.define(EDITOR,SHWMWeatherEditor);
@@ -363,16 +386,15 @@
       this._dialog.addEventListener('cancel',e=>{e.preventDefault();this._close();});
       this._dialog.addEventListener('close',()=>this._disposePopup());
     }
-    static getStubConfig(hass) {
-      return {entity:Object.keys(hass?.states||{}).find(k=>k.startsWith('weather.'))||'weather.pogodynka'};
-    }
+    static getStubConfig(){return {weather_source:'default'};}
     setConfig(config) {
-      if(!config||typeof config.entity!=='string'||!/^weather\.[a-z0-9_]+$/.test(config.entity))throw new Error('Specify a weather entity');
+      if(!config||typeof config!=='object')throw new Error('Invalid badge configuration');this._sourceConfig={...config};
       this._clearHold();this._clearClick();this._close();
       this._config={language:'auto',animated:true,show_temperature:true,show_condition:false,show_humidity:false,show_pressure:false,show_wind:false,show_tomorrow:false,...config};
+      this._config.entity=effectiveWeather(config,this._hass);
       this._signature='';this._render();
     }
-    set hass(hass) {this._hass=hass;if(this._popupCard)this._popupCard.hass=hass;this._render();}
+    set hass(hass) {this._hass=hass;if(this._config)this._config.entity=effectiveWeather(this._sourceConfig,hass,this._config.entity);if(this._popupCard)this._popupCard.hass=hass;this._render();}
     connectedCallback(){this._render();}
     disconnectedCallback(){this._clearHold();this._clearClick();this._close();}
     _language(){const c=this._config||{},h=this._hass;return String(c.language==='auto'?(h?.locale?.language||h?.language||'en'):c.language||'en').toLowerCase().startsWith('pl')?'pl':'en';}
@@ -397,7 +419,7 @@
       if(!this.isConnected||this.preview||!this._config)return;
       const action=this._action(key,fallback),options=this._config[key]||{};
       if(action==='popup')this._open();
-      else if(action==='more-info')this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:this._config.entity},bubbles:true,composed:true}));
+      else if(action==='more-info'&&isWeatherId(this._config.entity))this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:this._config.entity},bubbles:true,composed:true}));
       else if(action==='navigate'&&typeof options.navigation_path==='string'&&/^\/(?![\/\\])/.test(options.navigation_path)&&!options.navigation_path.includes('\\')){
         history.pushState(null,'',options.navigation_path);
         window.dispatchEvent(new CustomEvent('location-changed',{detail:{replace:false}}));
@@ -408,7 +430,7 @@
       if(typeof this._dialog.showModal!=='function'){this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:this._config.entity},bubbles:true,composed:true}));return;}
       const c=this._config,entity=this._hass.states?.[c.entity];
       const card=document.createElement(TAG);
-      card.setConfig({station_sensors:c.station_sensors,weather_sources:c.weather_sources,primary_label:c.primary_label,card_theme:c.card_theme,scene_mode:c.scene_mode,current_fields:c.current_fields,hourly_fields:c.hourly_fields,daily_fields:c.daily_fields,...c.popup_card,entity:c.entity,forecast_sensor:c.forecast_sensor,language:c.language,animated:c.animated,name:c.name||entity?.attributes?.friendly_name||''});
+      card.setConfig({weather_source:sourceMode(this._sourceConfig),station_sensors:c.station_sensors,weather_sources:c.weather_sources,primary_label:c.primary_label,card_theme:c.card_theme,scene_mode:c.scene_mode,current_fields:c.current_fields,hourly_fields:c.hourly_fields,daily_fields:c.daily_fields,...c.popup_card,entity:c.entity,forecast_sensor:c.forecast_sensor,language:c.language,animated:c.animated,name:c.name||''});
       this._popupCard=card;
       this._popupBody.replaceChildren(card);
       card.hass=this._hass;

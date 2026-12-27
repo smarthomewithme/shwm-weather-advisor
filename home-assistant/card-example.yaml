@@ -1,5 +1,5 @@
 type: custom:shwm-weather-card
-entity: weather.forecast_home
+weather_source: default
 name: Weather
 language: auto
 card_theme: auto
