@@ -21,6 +21,8 @@ A real MQTT broker selected while MQTT publishing is disabled may still connect;
 
 ## Card options
 
+The visual editor lets you choose a weather entity, optional local sensors, presets, individual current/hourly/daily fields and appearance. For the standard card use `custom:shwm-weather-card`; for the badge use `custom:shwm-weather-badge`. Both are registered by the same Marketplace resource. Local sensor values take priority when valid; available weather-entity measurements are the fallback. `station_sensors` maps fields to sensor entity IDs; `weather_sources` optionally offers additional weather entities. `card_theme: auto|light|dark`, `scene_mode: auto|day|night`, and `animated` control appearance. The optional `current_fields`, `hourly_fields`, and `daily_fields` arrays choose values independently. See the visual editor for supported fields.
+
 `entity` is required; `forecast_sensor` is optional. Set `language: auto|pl|en`, `animated`, `show_hourly`, `show_daily`, `show_details`, `show_consensus`, `hourly_hours` (1–24), `daily_days` (1–7, limited by actual data) and `name`. The card follows the HA theme and respects reduced-motion preference. It subscribes to HA forecast updates rather than contacting Open-Meteo.
 
 ## MQTT

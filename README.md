@@ -2,18 +2,27 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Preview / release candidate:** engine 1.5 RC10 · animated card and badge 1.0 RC4 · dashboard example 1.0 RC3. The engine has been used successfully in the author's Home Assistant. The public export and HACS installation still require an independent end-to-end installation test.
+**Release candidate:** animated card and badge 1.0 RC7 · optional engine 1.5 RC10. The frontend passed 79 browser assertions using the installed module and existing card types. Live Home Assistant Marketplace installation is awaiting acceptance on the author's test instance.
 
-## Downloads
+## Install the card
+
+[Open in Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=smarthomewithme&repository=shwm-weather-advisor&category=plugin)
+
+1. Open the repository in Home Assistant Marketplace and install the latest version. Marketplace installs both the weather card and badge from the same JavaScript module and registers the dashboard resource when resources are UI-managed.
+2. Reload the browser; edit a dashboard, add **SHWM Weather Advisor**, choose an existing `weather.*` entity and save.
+3. Optionally add outdoor sensor readings through the visual editor. Choose one of three presets or customize individual conditions, hourly and daily fields.
+
+No extra JavaScript download or Node-RED installation is required. Existing `custom:shwm-weather-card` and `custom:shwm-weather-badge` configurations retain their names; RC7 preview types are also accepted. Remove duplicate manually installed preview resources before reloading. On HA versions before 2026.11, add this repository in HACS as Dashboard (Lovelace/Plugin on older releases). If dashboard resources are managed in YAML, follow the Marketplace repair instructions.
+
+### Optional advanced downloads
 
 | Component | Download |
 | --- | --- |
-| Node-RED flow (RC10) | [JSON](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/node-red/shwm-weather-advisor.json) |
-| Template weather entity | [YAML](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/home-assistant/weather-template.yaml) |
-| Animated weather card + badge (RC4) | [JavaScript](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/dist/shwm-weather-advisor.js) |
-| Single card configuration | [YAML](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/home-assistant/card-example.yaml) |
-| Weather badge configuration | [YAML](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/home-assistant/badge-example.yaml) |
-| Complete dashboard example | [YAML](https://raw.githubusercontent.com/smarthomewithme/shwm-weather-advisor/main/home-assistant/dashboard.yaml) |
+| Node-RED flow (RC10) | [JSON](node-red/shwm-weather-advisor.json) |
+| Template weather entity | [YAML](home-assistant/weather-template.yaml) |
+| Single card configuration | [YAML](home-assistant/card-example.yaml) |
+| Weather badge configuration | [YAML](home-assistant/badge-example.yaml) |
+| Complete dashboard example with optional engine | [YAML](home-assistant/dashboard.yaml) |
 
 ## What it does
 
@@ -26,7 +35,7 @@ Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lov
 - Optional MQTT discovery for the forecast sensor and diagnostics.
 - Animated SVG weather icons, scrollable hourly chart, daily forecasts and optional diagnostic display. No external frontend library.
 
-## Quick installation
+## Optional forecast engine
 
 ### 1. Engine
 
@@ -38,33 +47,11 @@ Deploy. Click **Refresh now** and check the lower debug output for status and so
 
 Check that `sensor.shwm_weather_forecast` has state `ready` and forecast attributes. Back up your HA YAML. Merge [weather-template.yaml](home-assistant/weather-template.yaml) as a list item under your existing `template:` key, or into the included templates file. Never add a duplicate `template:` key or duplicate `unique_id: pogodynka`. The file preserves `weather.pogodynka` when replacing the author's previous template. If HA assigns another entity ID, adjust the card/dashboard accordingly. Check configuration and reload template entities or restart HA.
 
-### 3. Card via HACS (custom repository)
+### 3. Choose the optional engine's weather entity
 
-In HACS, open the menu → **Custom repositories** → add `https://github.com/smarthomewithme/shwm-weather-advisor` as **Dashboard** (older versions: Lovelace / Plugin). Download SHWM Animated Weather Card from the default branch. Reload the browser. HACS installs only the JS card; it does not install Node-RED, MQTT or YAML.
+In the Weather Advisor visual editor choose `weather.pogodynka` (or the entity ID Home Assistant assigned), then optionally select the forecast diagnostic sensor. Use the same Marketplace-installed card. No second frontend installation is needed.
 
-Manual alternative: download [the JS file](dist/shwm-weather-advisor.js), put it in `/config/www/shwm-weather-advisor.js`, register `/local/shwm-weather-advisor.js?v=1.0-rc4` as a JavaScript module in dashboard resources, and refresh. Do not register both copies. HACS installation has not yet been live-tested.
-
-### 4. Add a card or a complete dashboard
-
-Paste the contents of [card-example.yaml](home-assistant/card-example.yaml) into a manual card. For a separate dashboard, create an empty dashboard and use its raw configuration editor to paste [dashboard.yaml](home-assistant/dashboard.yaml). Do not overwrite an existing dashboard without a backup. The card can also use another HA weather entity that supports daily/hourly forecasts; the SHWM diagnostic sensor is optional.
-
-```yaml
-type: custom:shwm-weather-card
-entity: weather.pogodynka
-forecast_sensor: sensor.shwm_weather_forecast
-name: Weather
-language: auto
-animated: true
-show_hourly: true
-show_daily: true
-show_details: true
-show_consensus: true
-show_forecast_wind: true
-hourly_hours: 24
-daily_days: 5
-```
-
-See [configuration](docs/configuration.md), [troubleshooting](docs/troubleshooting.md) and [changelog](CHANGELOG.md).
+For a separate dedicated dashboard, create an empty dashboard and use its raw configuration editor to paste [dashboard.yaml](home-assistant/dashboard.yaml). Avoid overwriting an existing dashboard. See [configuration](docs/configuration.md), [troubleshooting](docs/troubleshooting.md) and [changelog](CHANGELOG.md).
 
 ## Data and privacy
 
@@ -76,9 +63,9 @@ Source attribution: [Open-Meteo](https://open-meteo.com/), [ECMWF](https://www.e
 
 MIT — see [LICENSE](LICENSE).
 
-## Native weather badge (frontend RC2)
+## Native weather badge
 
-The same HACS JavaScript resource registers `custom:shwm-weather-card` and `custom:shwm-weather-badge`. No extra resource, Mushroom, or Browser Mod is needed. In a dashboard view, add a badge (not a card), select SHWM Weather Badge or use YAML:
+The same Marketplace JavaScript resource registers `custom:shwm-weather-card` and `custom:shwm-weather-badge`. No extra resource, Mushroom, or Browser Mod is needed. In a dashboard view, add a badge (not a card), select SHWM Weather Badge or use YAML:
 
 ```yaml
 type: custom:shwm-weather-badge
@@ -98,11 +85,11 @@ hold_action:
   action: more-info
 ```
 
-Tap opens the existing full card in a native modal; hold opens HA more-info. Keyboard activation opens the popup, and Escape closes it. An optional `double_tap_action` can navigate to a dashboard path. Tomorrow shows the SHWM forecast's daily mean when a fresh diagnostic sensor is provided, otherwise a dash. Optional `popup_card` settings configure the card's hourly/daily sections. See [badge example](home-assistant/badge-example.yaml). For existing HACS installations, update repository information and redownload `main`, then refresh the browser. RC2 is not a tagged release and the badge still needs a live HA UI test.
+Tap opens the existing full card in a native modal; hold opens HA more-info. Keyboard activation opens the popup, and Escape closes it. An optional `double_tap_action` can navigate to a dashboard path. Tomorrow shows the SHWM forecast's daily mean when a fresh diagnostic sensor is provided, otherwise a dash. Optional `popup_card` settings configure the card's hourly/daily sections. See [badge example](home-assistant/badge-example.yaml). Add the badge from your dashboard's badge picker; the YAML above is optional.
 
 ## RC10 / frontend RC3 upgrade
 
-Disable the old flow before importing RC10. The next MQTT refresh removes the obsolete `sensor.shwm_weather_summary` by publishing an empty retained discovery message and clearing its old topics. Check any automations referencing that sensor before upgrading. Text notifications are still generated on demand on output 1. Hourly wind speed and gusts come from Best Match; daily wind is the arithmetic mean of all available hourly speeds for a complete day, and daily gust is the maximum of the complete set of hourly gusts. Missing hours suppress the corresponding daily metric rather than inventing zero. The corrected weather template (commit 711b7b3 or newer) already forwards these forecast fields; no replacement required if installed. Redownload main in HACS for the latest frontend and refresh the browser. Forecast wind display defaults on; set `show_forecast_wind: false` to hide it. This update has synthetic tests, not live HA acceptance.
+Disable the old flow before importing RC10. The next MQTT refresh removes the obsolete `sensor.shwm_weather_summary` by publishing an empty retained discovery message and clearing its old topics. Check any automations referencing that sensor before upgrading. Text notifications are still generated on demand on output 1. Hourly wind speed and gusts come from Best Match; daily wind is the arithmetic mean of all available hourly speeds for a complete day, and daily gust is the maximum of the complete set of hourly gusts. Missing hours suppress the corresponding daily metric rather than inventing zero. The corrected weather template (commit 711b7b3 or newer) already forwards these forecast fields; no replacement required if installed. Update the installed card through Marketplace (or HACS on older HA) and refresh the browser. Forecast wind display defaults on; set `show_forecast_wind: false` to hide it. This update has synthetic tests, not live HA acceptance.
 
 ### Frontend RC4
 

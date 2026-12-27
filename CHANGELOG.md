@@ -1,5 +1,11 @@
 # Changelog
 
+## Frontend 1.0 RC7
+
+- Marketplace installs the complete animated card and badge in one module, with the canonical existing card/badge types and compatibility aliases for RC7 preview configurations.
+- Visual editor with Compact, Standard and All data presets, individually selectable forecast and current fields, optional station/sensor mapping, HA weather fallbacks, and theme/animation settings.
+- Existing RC10 engine and weather template unchanged. 79 browser assertions passed, including compatibility registration and legacy configuration. Live HA installation acceptance pending.
+
 ## Frontend 1.0 RC4
 
 - Simplify hourly and daily forecasts: one wind speed value per period, rounded to whole units.
