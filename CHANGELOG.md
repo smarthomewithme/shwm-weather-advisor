@@ -1,5 +1,11 @@
 # Changelog
 
+## Frontend 1.0 RC9
+
+- Compact responsive layout: lower animated landscape, three-column readings on phones, side-by-side scene and readings on wider cards, smaller forecast chart and five-day strip. All existing selectable fields and sensor mappings retained.
+- Current weekday and date in the landscape using HA timezone. Removed the redundant current-conditions heading and visible HA-weather source labels; local readings remain marked and source details available to assistive technology or on hover.
+- 145 browser assertions passed (94 regression + 51 layout checks). The full example is 42% shorter at 390 px and 50% shorter at 840 px than RC8. No changes to engine or weather template. Live RC9 appearance acceptance pending.
+
 ## Frontend 1.0 RC8
 
 - Default weather source automatically selects an available Home Assistant weather entity; no hardcoded placeholder, no second installation. Shows a clear message if none is available.

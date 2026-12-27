@@ -2,7 +2,7 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Release candidate:** animated card and badge 1.0 RC8 · optional engine 1.5 RC10. The frontend passed 94 browser assertions using the installed module and existing card types. Live Home Assistant Marketplace installation is awaiting acceptance on the author's test instance.
+**Release candidate:** animated card and badge 1.0 RC9 · optional engine 1.5 RC10. The frontend passed 145 browser assertions using the installed module and existing card types. The author confirmed that RC8 works in the test instance; RC9 visual acceptance in live Home Assistant is pending.
 
 ## Install the card
 

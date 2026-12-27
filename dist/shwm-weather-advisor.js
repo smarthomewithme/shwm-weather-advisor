@@ -1,4 +1,4 @@
-/* SHWM Animated Weather Card 1.0.0 RC8 | Smart Home With Me */
+/* SHWM Animated Weather Card 1.0.0 RC9 | Smart Home With Me */
 (() => {
   'use strict';
   const TAG = 'shwm-weather-card';
@@ -176,6 +176,47 @@
     .sky-art.overcast .sky-cloud{mask-image:radial-gradient(ellipse closest-side,#000 38%,#000b 70%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse closest-side,#000 38%,#000b 70%,transparent 100%);filter:blur(1.7px)}
     .moon-orb{background:radial-gradient(ellipse 13% 11% at 36% 24%,#8693a7b2,transparent 95%),radial-gradient(ellipse 20% 15% at 54% 36%,#8490a2b9 8%,transparent 100%),radial-gradient(ellipse 23% 15% at 67% 67%,#9ca8bbc2 5%,transparent 96%),radial-gradient(ellipse 16% 12% at 30% 63%,#9aa3b59e,transparent 95%),radial-gradient(circle at 30% 30%,#f7f8ff,#cbd4e2 65%,#a7b3c9 94%)}
 
+
+    /* RC9: responsive compact dashboard, same data and controls. */
+    :host{container-type:inline-size}
+    .body{padding:10px;gap:10px;grid-template-columns:minmax(0,1fr);align-items:stretch}
+    .body>*{min-width:0}
+    .hero.scenic{min-height:132px;padding:14px;border-radius:13px}
+    .hero.scenic .hero-info{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;width:100%;max-width:100%}
+    .hero.scenic .name{grid-column:1/-1;font-size:12px;letter-spacing:.025em;line-height:1.25;margin-bottom:5px}
+    .hero.scenic .temp{grid-column:1;grid-row:2;font-size:clamp(34px,10cqw,52px);margin:0;letter-spacing:-1.7px;line-height:1.02}
+    .hero.scenic .condition{grid-column:2;grid-row:2;justify-self:start;line-height:1.2;font-size:13px;gap:4px;max-width:100%;overflow-wrap:anywhere;align-self:end;padding-bottom:3px}
+    .hero.scenic .condition .weather-icon{width:24px;height:24px;flex:0 0 24px}
+    .hero.scenic .hero-origin{grid-column:1/-1;grid-row:3;font-size:10px;margin:3px 0 0;letter-spacing:0}
+    .hero.scenic .hero-info:not(:has(.temp)) .condition{grid-column:1/-1}
+    .hero.scenic .sky-shade{background:linear-gradient(90deg,#0b2039d9 0%,#0b203980 65%,#0b20391a 100%)}
+    .hero.scenic .celestial{top:12%;right:12%}.hero.scenic .sun-orb{width:43px;height:43px}.hero.scenic .moon-orb{width:34px;height:34px}
+    .hero.scenic .land-photo{height:58%;background-position:center 73%}
+    .hero.scenic .sky-cloud{height:42px}.hero.scenic .sky-art.overcast .sky-cloud{height:56px}
+    .section,.station-section,.model-section{padding-top:8px;min-width:0}
+    .section-title,.model-section .section-title{font-size:12px;margin-bottom:6px;line-height:1.25;gap:5px}
+    .station-heading{gap:4px}.station-heading ha-icon{--mdc-icon-size:15px}
+    .station-note{font-size:9px;text-align:right;line-height:1.2}
+    .metric-grid,.station-section .metric-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,94px),1fr));gap:4px}
+    .metric,.station-section .metric{display:grid;grid-template-columns:15px minmax(0,1fr);align-content:center;align-items:center;gap:4px;padding:5px 5px;border-radius:8px;min-height:44px}
+    .metric ha-icon{--mdc-icon-size:15px}.metric>div{min-width:0}
+    .metric-label,.station-section .metric-label{font-size:10px;line-height:1.15;overflow-wrap:anywhere}
+    .metric-value{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+    .metric-origin{font-size:9px;line-height:1.15;margin:1px 0 0;overflow-wrap:anywhere}
+    .source-row{font-size:11px;gap:6px}.source-row select{padding:5px 8px}
+    .hour-scroll{padding-bottom:2px}.chart{height:64px}.chart text{font-size:10px}.chart .line{stroke-width:2}.hour,.day{gap:2px}.hour{font-size:10px}.hour .weather-icon{width:25px;height:25px}
+    .forecast-metric{font-size:10px;gap:2px;line-height:1.2}.forecast-metric ha-icon{--mdc-icon-size:11px}
+    .days{grid-template-columns:repeat(var(--day-count,5),minmax(58px,1fr));gap:4px;padding-bottom:2px}.day{padding:5px 2px;border-radius:8px}.day .weather-icon{width:29px;height:29px}.day-name,.range{font-size:11px;line-height:1.25}.range{white-space:nowrap}
+    .foot{font-size:10px;gap:4px;line-height:1.25}.notice{font-size:12px;padding:6px 0}
+    @container (max-width:295px){.hero.scenic{min-height:128px;padding:10px}.hero.scenic .hero-info{column-gap:6px}.hero.scenic .condition{font-size:12px}.metric-grid,.station-section .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.station-note{max-width:90px}}
+    @container (min-width:650px){.body{grid-template-columns:minmax(0, .9fr) minmax(0,1.35fr)}.body>.source-row,.body>.section,.body>.model-section,.body>.foot,.body>.notice,.body>.name,.body>.temp,.body>.metric-origin{grid-column:1/-1}.body>.hero.scenic{grid-column:1;min-height:156px}.body>.hero.scenic:not(:has(+ .station-section)){grid-column:1/-1}.body>.hero.scenic+.station-section{grid-column:2;border-top:0;padding:0;align-self:center}.body>.station-section:not(.hero.scenic+.station-section){grid-column:1/-1}.hero.scenic .hero-info{grid-template-columns:auto minmax(0,1fr)}.hero.scenic .temp{font-size:42px}.station-section .metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    .hero.scenic .hero-heading{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 8px;margin-bottom:8px;min-width:0}
+    .hero.scenic .hero-heading .name{margin:0;flex:1 1 80px;min-width:0}.hero-date{font-size:11px;color:#e9f4f9;font-weight:600;white-space:nowrap;line-height:1.3;text-transform:capitalize}
+    .hero-origin.weather,.origin-weather .metric-origin{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;margin:0}
+    .station-section .metric.origin-weather,.station-section .metric.origin-local{min-height:43px}
+    .station-section{padding-top:0;border-top:0}
+    .metric-label,.station-section .metric-label{font-size:10px}.metric-value{font-size:13px}
+    .day .weather-icon{height:30px;width:30px}.day .range{margin-top:0}
   `;
   class SHWMWeatherCard extends HTMLElement {
     constructor(){super();this.attachShadow({mode:'open'});this.shadowRoot.innerHTML='<style>'+CSS+'</style><ha-card><div class="body"></div></ha-card>';this._body=this.shadowRoot.querySelector('.body');
@@ -206,8 +247,8 @@
     }
     connectedCallback(){this._sync();this._render();if(typeof ResizeObserver==='function'){this._resizeObserver?.disconnect();this._resizeObserver=new ResizeObserver(()=>this._render());this._resizeObserver.observe(this._body);}}
     disconnectedCallback(){this._resizeObserver?.disconnect();this._stop();}
-    getCardSize(){return 9;}
-    getGridOptions(){return {columns:12,min_columns:6,rows:'auto',min_rows:4};}
+    getCardSize(){return 6;}
+    getGridOptions(){return {columns:12,min_columns:6,rows:'auto',min_rows:3};}
     static getConfigElement(){return document.createElement(EDITOR);}
     static getStubConfig(){return {weather_source:'default'};}
     _stop(){this._generation++;for(const unsub of this._subscriptions.splice(0)){try{Promise.resolve(unsub()).catch(()=>{});}catch{}}this._key=null;this._forecasts={};this._errors={};if(this._retry){clearTimeout(this._retry);this._retry=null;}}
@@ -227,22 +268,22 @@
       const readingValue=r=>r.value===null?'—':(typeof r.value==='number'?format(r.value,r.key==='illuminance'?0:1):r.value)+(r.unit?' '+r.unit:'');
       const stationRows=readings.map(r=>[r.i,r.label,readingValue(r),r.origin,originText(r)]);
       const sourceHtml=this._sources?.length>1?`<label class="source-row"><span>${lang==='pl'?'Źródło prognozy':'Forecast source'}</span><select class="weather-source">${this._sources.map(s=>`<option value="${esc(s.entity)}" ${s.entity===c.entity?'selected':''}>${esc(s.label||h.states?.[s.entity]?.attributes?.friendly_name||s.entity)}${!h.states?.[s.entity]||['unknown','unavailable'].includes(h.states[s.entity].state)?(lang==='pl'?' · niedostępne':' · unavailable'):''}</option>`).join('')}</select></label>`:'';
-      const bodyStyle=getComputedStyle(this._body),innerWidth=Math.max(0,Math.round(this._body.clientWidth-parseFloat(bodyStyle.paddingLeft||0)-parseFloat(bodyStyle.paddingRight||0)));const signature=JSON.stringify([innerWidth,c,lang,zone,good,entity?.state,a,hours,days,this._errors,!!fresh,fresh?da.updated:null,fresh?da.days:null,sunState,tempReading,stationRows,sourceHtml]);if(signature===this._signature)return;this._signature=signature;const scroll=this._body.querySelector('.hour-scroll')?.scrollLeft||0;
+      const bodyStyle=getComputedStyle(this._body),innerWidth=Math.max(0,Math.round(this._body.clientWidth-parseFloat(bodyStyle.paddingLeft||0)-parseFloat(bodyStyle.paddingRight||0)));const dayLabel=dateFormat(Date.now(),{weekday:'long',day:'numeric',month:'short'});const signature=JSON.stringify([innerWidth,c,lang,zone,dayLabel,good,entity?.state,a,hours,days,this._errors,!!fresh,fresh?da.updated:null,fresh?da.days:null,sunState,tempReading,stationRows,sourceHtml]);if(signature===this._signature)return;this._signature=signature;const scroll=this._body.querySelector('.hour-scroll')?.scrollLeft||0;
       
-      const metric=(symbol,label,val,origin,source)=>`<div class="metric ${origin?'origin-'+origin:''}"><ha-icon icon="mdi:${symbol}"></ha-icon><div><div class="metric-label">${esc(label)}</div><div class="metric-value">${esc(val)}</div>${source?`<div class="metric-origin">${esc(source)}</div>`:''}</div></div>`;
+      const metric=(symbol,label,val,origin,source)=>`<div class="metric ${origin?'origin-'+origin:''}" title="${esc(label+': '+val+(source?' · '+source:''))}"><ha-icon icon="mdi:${symbol}"></ha-icon><div><div class="metric-label">${esc(label)}</div><div class="metric-value">${esc(val)}</div>${source?`<div class="metric-origin">${esc(source)}</div>`:''}</div></div>`;
       const extras=[['rain_chance','umbrella-outline',lang==='pl'?'Ryzyko opadów (godzinowe)':'Hourly precipitation chance',upcoming?.precipitation_probability,'%']].filter(x=>currentOn(x[0])&&good&&num(x[3])).map(([k,i,label,v,u])=>[i,label,format(v)+(u?' '+u:''),'weather',lang==='pl'?'Pogoda HA':'HA weather']);
-      const stationHtml=c.show_details&&(stationRows.length||extras.length)?`<div class="station-section"><div class="section-title"><span class="station-heading"><ha-icon icon="mdi:gauge"></ha-icon>${lang==='pl'?'Warunki obecnie':'Current conditions'}</span><span class="station-note">${lang==='pl'?'Źródło pod każdą wartością':'Source under each value'}</span></div><div class="metric-grid">${[...stationRows,...extras].map(x=>metric(...x)).join('')}</div></div>`:'';
+      const stationHtml=c.show_details&&(stationRows.length||extras.length)?`<div class="station-section" role="group" aria-label="${lang==='pl'?'Warunki obecnie':'Current conditions'}"><div class="metric-grid">${[...stationRows,...extras].map(x=>metric(...x)).join('')}</div></div>`:'';
       if(!good){this._body.innerHTML=sourceHtml+`<div class="name">${esc(title)}</div><div class="notice">${esc(this._autoWeather?(lang==='pl'?'Brak dostępnej encji pogody w HA. Dodaj integrację pogodową (np. Met.no) lub sprawdź jej dostępność.':'No available HA weather entity. Add a weather integration (e.g. Met.no) or check its availability.'):d.missing)}</div>${currentOn('temperature')&&tempReading.value!==null?`<div class="temp">${esc(format(tempReading.value))}${esc(tempReading.unit)}</div><div class="metric-origin">${esc(originText(tempReading))}</div>`: ''}`+stationHtml;return;}
       const scenic=true;
       const sourceName=this._sources?.find(s=>s.entity===c.entity)?.label||a.friendly_name||c.entity;
       const label=this._sources?.length>1?sourceName:title;
-      const info=`<div class="hero-info"><div class="name">${esc(label)}</div>${currentOn('temperature')?`<div class="temp">${esc(format(tempReading.value))}${tempReading.value!==null?esc(tempReading.unit):''}</div><div class="hero-origin ${tempReading.origin}">${esc(originText(tempReading))}</div>`:''}${currentOn('condition')?`<div class="condition">${icon(entity.state,false)}${esc(cn(entity.state))}</div>`:''}</div>`;
+      const info=`<div class="hero-info"><div class="hero-heading"><div class="name">${esc(label)}</div><div class="hero-date">${esc(dayLabel)}</div></div>${currentOn('temperature')?`<div class="temp">${esc(format(tempReading.value))}${tempReading.value!==null?esc(tempReading.unit):''}</div><div class="hero-origin ${tempReading.origin}">${esc(originText(tempReading))}</div>`:''}${currentOn('condition')?`<div class="condition">${icon(entity.state,false)}${esc(cn(entity.state))}</div>`:''}</div>`;
       const sceneKey=JSON.stringify([entity.state,sunState,c.animated,c.scene_mode]);
       let html=sourceHtml+`<div class="hero scenic" data-scene="${esc(sceneKey)}">${skyScene(entity.state,sunState,c.animated,c.scene_mode)}${info}</div>`;
       html+=stationHtml;
 
       const absent=k=>`<div class="notice">${esc(this._errors[k]||Object.hasOwn(this._forecasts,k)?d.empty:d.waiting)}</div>`;
-      if(c.show_hourly){html+=`<div class="section"><div class="section-title">${esc((Number(c.hourly_hours)||24)===24?d.hourly:lang==='pl'?'Prognoza godzinowa':'Hourly forecast')}</div>`;if(!hours.length)html+=absent('hourly');else{const w=Math.max(hours.length*60,innerWidth),step=w/hours.length,temps=hours.map(r=>r.temperature),lo=Math.min(...temps),hi=Math.max(...temps),span=Math.max(hi-lo,1);const points=hours.map((r,i)=>[i*step+step/2,70-(r.temperature-lo)/span*40]);const line=points.map(p=>p.join(',')).join(' ');const area=`M${step/2} 90 L${points.map(p=>p.join(' ')).join(' L')} L${points.at(-1)[0]} 90 Z`;html+=`<div class="hour-scroll" tabindex="0" aria-label="${esc(d.hourly)}"><div class="hour-track" style="--track-width:${w}px;--count:${hours.length}">${hourOn('temperature')?`<svg class="chart" viewBox="0 0 ${w} 100" preserveAspectRatio="none" role="img" aria-label="${esc(d.hourly)}"><path d="M0 90 H${w}" class="gridline"/><path d="${area}" fill="var(--shwm-accent)" opacity=".09"/><polyline points="${line}" class="line"/>${points.map(([x,y],i)=>`<circle class="point" cx="${x}" cy="${y}" r="2.5"/><text x="${x}" y="${y-10}" text-anchor="middle">${esc(format(temps[i]))}°</text>`).join('')}</svg>`:''}<div class="hours">${hours.map(r=>`<div class="hour"><span class="hour-time">${esc(dateFormat(time(r),{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}</span>${hourOn('condition')?icon(r.condition):''}${forecastMetrics(r,'hourly')}</div>`).join('')}</div></div></div>`;}html+='</div>';}
+      if(c.show_hourly){html+=`<div class="section"><div class="section-title">${esc((Number(c.hourly_hours)||24)===24?d.hourly:lang==='pl'?'Prognoza godzinowa':'Hourly forecast')}</div>`;if(!hours.length)html+=absent('hourly');else{const w=Math.max(hours.length*52,innerWidth),step=w/hours.length,temps=hours.map(r=>r.temperature),lo=Math.min(...temps),hi=Math.max(...temps),span=Math.max(hi-lo,1);const points=hours.map((r,i)=>[i*step+step/2,49-(r.temperature-lo)/span*27]);const line=points.map(p=>p.join(',')).join(' ');const area=`M${step/2} 57 L${points.map(p=>p.join(' ')).join(' L')} L${points.at(-1)[0]} 57 Z`;html+=`<div class="hour-scroll" tabindex="0" aria-label="${esc(d.hourly)}"><div class="hour-track" style="--track-width:${w}px;--count:${hours.length}">${hourOn('temperature')?`<svg class="chart" viewBox="0 0 ${w} 64" preserveAspectRatio="none" role="img" aria-label="${esc(d.hourly)}"><path d="M0 57 H${w}" class="gridline"/><path d="${area}" fill="var(--shwm-accent)" opacity=".09"/><polyline points="${line}" class="line"/>${points.map(([x,y],i)=>`<circle class="point" cx="${x}" cy="${y}" r="2.5"/><text x="${x}" y="${y-8}" text-anchor="middle">${esc(format(temps[i]))}°</text>`).join('')}</svg>`:''}<div class="hours">${hours.map(r=>`<div class="hour"><span class="hour-time">${esc(dateFormat(time(r),{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}</span>${hourOn('condition')?icon(r.condition):''}${forecastMetrics(r,'hourly')}</div>`).join('')}</div></div></div>`;}html+='</div>';}
       if(c.show_daily){html+=`<div class="section"><div class="section-title">${esc(d.daily)}</div>`;if(!days.length)html+=absent('daily');else html+=`<div class="days" style="--day-count:${days.length}">${days.map(r=>`<div class="day" title="${esc(cn(r.condition))}"><span class="day-name">${esc(dateFormat(time(r),{weekday:'short'}))}</span>${dayOn('condition')?icon(r.condition):''}${dayOn('temperature')?`<span class="range">${esc(format(r.temperature))}° <span class="low">${num(r.templow)?esc(format(r.templow))+'°':'—'}</span></span>`:''}${forecastMetrics(r,'daily')}</div>`).join('')}</div>`;html+='</div>';}
       if(fresh&&c.entity===this._primaryEntity){const tomorrow=da.days?.[1];const agreement=tomorrow?.agreement;let txt=agreement?(d[agreement]||d.unknown):d.unknown;const dt=Date.parse(da.updated);html+=`<div class="foot">${Number.isFinite(dt)?`<span>${esc(d.updated)}: ${esc(dateFormat(dt,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}</span>`:''}${c.show_consensus?`<span>${esc(d.agreement)}: ${esc(txt)}</span>`:''}</div>`;}
       // Keep the illustrative sky mounted on ordinary sensor/forecast updates.
@@ -367,7 +408,7 @@
       super();
       this.attachShadow({mode:'open'});
       this.shadowRoot.innerHTML = '<style>'+CSS+
-        ':host{display:inline-flex;max-width:100%;vertical-align:middle}'+
+        ':host{display:inline-flex;max-width:100%;vertical-align:middle;container-type:normal}'+
         '.pill{display:flex;align-items:center;gap:6px;max-width:100%;min-height:36px;padding:3px 11px 3px 5px;border:1px solid var(--divider-color,rgba(127,127,127,.25));border-radius:999px;background:var(--ha-card-background,var(--card-background-color,#fff));color:var(--primary-text-color);font:inherit;font-size:12px;cursor:pointer;touch-action:manipulation;white-space:nowrap}'+
         '.pill:focus-visible,.close:focus-visible{outline:2px solid var(--primary-color,#428acb);outline-offset:2px}.pill:disabled{cursor:default}.pill .weather-icon{width:29px;height:29px;flex-shrink:0}.values{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap;text-align:left}.value{display:inline-flex;align-items:center;gap:3px}.value ha-icon{--mdc-icon-size:15px;color:var(--secondary-text-color)}.current-temp{font-weight:600}.extra{color:var(--secondary-text-color)}'+
         'dialog{padding:0;border:1px solid var(--divider-color,#888);border-radius:16px;background:var(--card-background-color,#fff);color:var(--primary-text-color);width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 12px 48px #0005}dialog::backdrop{background:rgba(0,0,0,.52)}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:12px;position:sticky;top:0;z-index:1;background:var(--card-background-color,#fff);border-bottom:1px solid var(--divider-color,#8884);font-weight:600}.close{border:0;background:transparent;color:inherit;font:inherit;font-size:24px;min-width:40px;min-height:40px;border-radius:20px;cursor:pointer}.popup-body{padding:8px}'+
