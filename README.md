@@ -2,7 +2,7 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Release candidate:** animated card and badge 1.0 RC14 · optional engine 1.5 RC11. The frontend passed 114 browser assertions and 62 engine checks using the installed module and existing card types. Live HA acceptance of the new frontend remains pending.
+**Release candidate:** animated card and badge 1.0 RC15 · optional forecast engine 1.5 RC12. The frontend passed 125 browser assertions and 98 engine checks using the installed module and existing card types. Live HA acceptance of the new frontend remains pending.
 
 ## Install the card
 
@@ -18,7 +18,7 @@ No extra JavaScript download or Node-RED installation is required. Existing `cus
 
 | Component | Download |
 | --- | --- |
-| Node-RED flow (RC11) | [JSON](node-red/shwm-weather-advisor.json) |
+| Node-RED flow (RC12) | [JSON](node-red/shwm-weather-advisor.json) |
 | Template weather entity | [YAML](home-assistant/weather-template.yaml) |
 | Single card configuration | [YAML](home-assistant/card-example.yaml) |
 | Weather badge configuration | [YAML](home-assistant/badge-example.yaml) |
@@ -29,7 +29,7 @@ No extra JavaScript download or Node-RED installation is required. Existing `cus
 - AIFS and DWD ICON temperature consensus. ICON-EU takes precedence over ICON Global per available hour, so ICON is one family, not two independent votes.
 - Up to eight calendar days including today, with hourly temperatures. The card and optional HA template expose up to seven following days (when complete model data are available) and 24 hours.
 - Weather conditions, precipitation, humidity, pressure, wind and visibility from Open-Meteo Best Match, not a consensus of those parameters.
-- Optional local HA temperature, humidity and pressure sensors with model fallback.
+- Optional local HA sensors, configured exclusively in the card or badge editor, with available model values as fallback.
 - Auto-location and timezone from HA; English or Polish messages.
 - On-demand plain-text weather messages, no automatic unsolicited notifications or heating control.
 - Optional MQTT discovery for the forecast sensor and diagnostics.
@@ -39,13 +39,13 @@ No extra JavaScript download or Node-RED installation is required. Existing `cus
 
 ### 1. Engine
 
-Install Node-RED and `node-red-contrib-home-assistant-websocket` (the exported flow declares 0.80.3). The author's environment used Node-RED 5.0.9. Internet access is required for Open-Meteo. Import the JSON into Node-RED. Open **SHWM Weather — CONFIG**, select your HA server, choose language and optionally enter outdoor sensor entity IDs. Leave those fields blank to use model values. For MQTT, enable **MQTT / HA sensors** and select your existing broker. MQTT integration and discovery must be enabled in Home Assistant. Only one engine instance per MQTT namespace.
+Install Node-RED and `node-red-contrib-home-assistant-websocket` (the exported flow declares 0.80.3). The author's environment used Node-RED 5.0.9. Internet access is required for Open-Meteo. Import the JSON into Node-RED. Open **SHWM Weather — CONFIG**, select your HA server, leave technical options at their defaults. Location, timezone and default language come from HA. No local sensor entity IDs are configured in the engine. For MQTT, enable **MQTT / HA sensors** and select your existing broker. MQTT integration and discovery must be enabled in Home Assistant. Only one engine instance per MQTT namespace.
 
-Deploy. Click **Refresh now** and check the lower debug output for status and source errors. Click **Get weather message** for the upper output (`msg.payload` is text). Wire it to your own notification or TTS flow; no notifier is bundled. A refresh does not send a user-facing message. The engine refreshes every six hours, with retry/date-rollover logic.
+Deploy. Click **Refresh now** and check the lower debug output for status and source errors. Click **Get weather message** for the upper output (`msg.payload` is text). Wire it to your own notification or TTS flow; no notifier is bundled. Messages describe model estimates, not live local sensor readings. A refresh does not send a user-facing message. The engine refreshes every six hours, with retry/date-rollover logic.
 
 ### 2. Select the sensor directly in the card or badge
 
-Check that `sensor.shwm_weather_forecast` has state `ready` and forecast attributes. In the card or badge editor choose **Custom**, then select the forecast sensor itself. Its hourly/daily forecast, model diagnostics and configured local sensors are used automatically; card-specific sensor overrides still take priority. No `weather.*` template, HA restart or additional subscription is needed. The supplied dashboard also uses the sensor directly. Expired forecasts are not shown.
+Check that `sensor.shwm_weather_forecast` has state `ready` and forecast attributes. In the card or badge editor choose **Custom**, then select the forecast sensor itself. Its hourly/daily forecast and model diagnostics are used directly. In the card editor, optionally select your own temperature or humidity sensor; expand More sensors for other readings, or connect a detected SHWM weather station in one step. Unassigned fields use the selected source where available. No `weather.*` template, HA restart or additional subscription is needed. The supplied dashboard also uses the sensor directly. Expired forecasts are not shown.
 
 ### 3. Optional weather entity for other applications
 
@@ -55,7 +55,7 @@ For a separate dedicated dashboard, create an empty dashboard and use its raw co
 
 ## Data and privacy
 
-Open-Meteo receives HA latitude/longitude and forecast requests. No personal sensor readings are sent to the weather API by this flow. MQTT forecast attributes include configured local sensor entity IDs; keep your broker private and use normal HA authentication. Forecast agreement is not a calibrated accuracy or confidence guarantee. Both temperature families share the same Open-Meteo delivery endpoint, so an API outage can affect both. Current model values are estimates, not physical measurements. Do not rely on this project for emergency weather warnings.
+Open-Meteo receives HA latitude/longitude and forecast requests. No personal sensor readings are sent to the weather API by this flow. Current local sensor entity IDs are stored in the user's card configuration, not published by the forecast engine; keep MQTT private and use normal HA authentication. Forecast agreement is not a calibrated accuracy or confidence guarantee. Both temperature families share the same Open-Meteo delivery endpoint, so an API outage can affect both. Current model values are estimates, not physical measurements. Do not rely on this project for emergency weather warnings.
 
 Source attribution: [Open-Meteo](https://open-meteo.com/), [ECMWF](https://www.ecmwf.int/), [DWD](https://www.dwd.de/). The public free API is intended for non-commercial use subject to Open-Meteo's current terms and limits; the MIT code license does not override data/API terms.
 
@@ -65,12 +65,12 @@ MIT — see [LICENSE](LICENSE).
 
 ## Native weather badge
 
-The same Marketplace JavaScript resource registers `custom:shwm-weather-card` and `custom:shwm-weather-badge`. No extra resource, Mushroom, or Browser Mod is needed. In a dashboard view, add a badge and select **SHWM Weather Badge**. To place the same centered pill within the card grid, select **SHWM Weather Badge (card)** instead (`custom:shwm-weather-badge-card`). Both share a visual editor: choose the badge metrics, Default or Custom weather source, optional SHWM forecast sensor, individual local overrides, popup forecast sections and appearance. No Browser Mod or Mushroom dependency. Optional YAML:
+The same Marketplace JavaScript resource registers `custom:shwm-weather-card` and `custom:shwm-weather-badge`. No extra resource, Mushroom, or Browser Mod is needed. In a dashboard view, add a badge and select **SHWM Weather Badge**. To place the same centered pill within the card grid, select **SHWM Weather Badge (card)** instead (`custom:shwm-weather-badge-card`). Both share a visual editor: choose the badge metrics, Default or Custom weather source, a single forecast source, individual local overrides, popup forecast sections and appearance. No Browser Mod or Mushroom dependency. Optional YAML:
 
 ```yaml
 type: custom:shwm-weather-badge
-entity: weather.pogodynka
-forecast_sensor: sensor.shwm_weather_forecast
+weather_source: custom
+entity: sensor.shwm_weather_forecast
 language: auto
 animated: true
 show_temperature: true
@@ -87,9 +87,9 @@ hold_action:
 
 Tap opens the existing full card in a native modal; hold opens HA more-info. Keyboard activation opens the popup, and Escape closes it. An optional `double_tap_action` can navigate to a dashboard path. Tomorrow shows the SHWM forecast's daily mean when a fresh diagnostic sensor is provided, otherwise a dash. The visual editor configures the popup's hourly/daily/current sections directly. Existing nested `popup_card` settings remain compatible. See [badge example](home-assistant/badge-example.yaml). Add the badge from your dashboard's badge picker; the YAML above is optional.
 
-## RC11 engine / RC14 frontend upgrade
+## RC12 engine / RC15 frontend upgrade
 
-Update the Marketplace frontend. The optional Node-RED flow now requests up to eight forecast days and computes today plus up to seven full future calendar days. Back up your existing flow and replace the old instance rather than running duplicates; retain HA server, MQTT broker and local-sensor settings, then click Refresh now. The existing MQTT sensor namespace and weather template are unchanged. If a provider returns fewer complete days, the frontend shows the available count rather than inventing days.
+First update the Marketplace frontend and open the editor for each existing card or badge. If an old direct forecast source contains legacy local sensor mappings, use **Copy sensors to card** and save; verify your individual sensor choices before changing the flow. Then back up the old flow, disable the old instance and import the new RC12 flow (do not run duplicate engines). Select HA server, enable MQTT and select the broker, retaining any custom MQTT prefix or device name, then Deploy and Refresh now. Optional TTS now uses model estimates only. The engine requests up to eight forecast days and computes today plus up to seven complete future days. The existing MQTT sensor namespace and weather template are unchanged. If a provider returns fewer complete days, the frontend shows the available count rather than inventing days.
 
 The local rain detector (automatically paired with SHWM station Rain Event when available, or selected explicitly in the card editor) controls observed rain in the card and badge. A zero tipping count is not proof of dry weather: conflicting model rain is labelled as a forecast, while the current label says no rain detected. Forecasts themselves remain unchanged. The popup title is shown only once on the landscape; the close button and accessible dialog name remain.
 

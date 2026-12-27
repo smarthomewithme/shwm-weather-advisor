@@ -1,5 +1,12 @@
 # Changelog
 
+## Frontend 1.0 RC15 / Engine 1.5 RC12
+
+- Forecast engine and current local sensors are independent; only the card/badge editor maps measurements. The MQTT sensor, namespace, refresh button and output positions are unchanged.
+- Direct forecast source never silently imports local overrides. One-step migration of old MQTT sensor mappings is offered before upgrading the engine. New flow has no outdoor entity or extra weather-source settings; on-demand TTS uses model estimates.
+- Simpler editor: automatic ready mode, one-step SHWM station mapping, temperature and humidity at the top, remaining sensors in a compact expandable group. Legacy explicit YAML remains supported. Known stale station measurements fall back to the selected source where available.
+- 125 browser assertions and 98 engine replay assertions passed; live HA acceptance pending.
+
 ## Frontend 1.0 RC14 / Engine 1.5 RC11
 
 - Badge popup no longer repeats the visible landscape title. Accessible dialog title and close button are retained.
