@@ -1,5 +1,11 @@
 # Changelog
 
+## Frontend 1.0 RC12
+
+- Native SHWM Weather Badge now has a visual editor with independent badge metrics and the shared full-card weather source, station sensors, forecast sections, presets and appearance. A centered SHWM Weather Badge (card) variant works in the standard dashboard card picker. Both open the native forecast popup without Mushroom or Browser Mod.
+- Optional SHWM forecast diagnostic sensor and hourly overview/full choice are available in the visual editor. Legacy nested popup settings are preserved and editable display settings are migrated on save.
+- 122 browser assertions passed (94 regression + 28 badge/editor checks). Engine and Marketplace manifest unchanged. Live HA acceptance pending.
+
 ## Frontend 1.0 RC11
 
 - Default hourly overview fits the entire period on the card, adapting to its width. It samples actual hours for labels/columns while retaining all temperatures in the curve. First and last hours included, no invented averages. Every hour / Overview switches between views; `hourly_view: full` is optional YAML.

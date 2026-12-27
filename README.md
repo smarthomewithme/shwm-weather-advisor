@@ -2,7 +2,7 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Release candidate:** animated card and badge 1.0 RC11 · optional engine 1.5 RC10. The frontend passed 162 browser assertions using the installed module and existing card types. Live HA acceptance of the new frontend remains pending.
+**Release candidate:** animated card and badge 1.0 RC12 · optional engine 1.5 RC10. The frontend passed 122 browser assertions using the installed module and existing card types. Live HA acceptance of the new frontend remains pending.
 
 ## Install the card
 
@@ -65,7 +65,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## Native weather badge
 
-The same Marketplace JavaScript resource registers `custom:shwm-weather-card` and `custom:shwm-weather-badge`. No extra resource, Mushroom, or Browser Mod is needed. In a dashboard view, add a badge (not a card), select SHWM Weather Badge or use YAML:
+The same Marketplace JavaScript resource registers `custom:shwm-weather-card` and `custom:shwm-weather-badge`. No extra resource, Mushroom, or Browser Mod is needed. In a dashboard view, add a badge and select **SHWM Weather Badge**. To place the same centered pill within the card grid, select **SHWM Weather Badge (card)** instead (`custom:shwm-weather-badge-card`). Both share a visual editor: choose the badge metrics, Default or Custom weather source, optional SHWM forecast sensor, individual local overrides, popup forecast sections and appearance. No Browser Mod or Mushroom dependency. Optional YAML:
 
 ```yaml
 type: custom:shwm-weather-badge
@@ -85,7 +85,7 @@ hold_action:
   action: more-info
 ```
 
-Tap opens the existing full card in a native modal; hold opens HA more-info. Keyboard activation opens the popup, and Escape closes it. An optional `double_tap_action` can navigate to a dashboard path. Tomorrow shows the SHWM forecast's daily mean when a fresh diagnostic sensor is provided, otherwise a dash. Optional `popup_card` settings configure the card's hourly/daily sections. See [badge example](home-assistant/badge-example.yaml). Add the badge from your dashboard's badge picker; the YAML above is optional.
+Tap opens the existing full card in a native modal; hold opens HA more-info. Keyboard activation opens the popup, and Escape closes it. An optional `double_tap_action` can navigate to a dashboard path. Tomorrow shows the SHWM forecast's daily mean when a fresh diagnostic sensor is provided, otherwise a dash. The visual editor configures the popup's hourly/daily/current sections directly. Existing nested `popup_card` settings remain compatible. See [badge example](home-assistant/badge-example.yaml). Add the badge from your dashboard's badge picker; the YAML above is optional.
 
 ## RC10 / frontend RC3 upgrade
 

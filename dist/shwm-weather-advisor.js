@@ -1,4 +1,4 @@
-/* SHWM Animated Weather Card 1.0.0 RC11 | Smart Home With Me */
+/* SHWM Animated Weather Card 1.0.0 RC12 | Smart Home With Me */
 (() => {
   'use strict';
   const TAG = 'shwm-weather-card';
@@ -362,27 +362,42 @@
     }
   }
   const EDITOR=TAG+'-editor';
+  const BADGE_EDITOR='shwm-weather-badge-editor';
+  // Shared display settings for a native badge and its expanded card.
+  // Legacy popup_card overrides continue to work; the visual editor migrates
+  // only editable settings on the next save, preserving other advanced YAML.
+  const BADGE_DISPLAY_KEYS=['station_sensors','card_theme','scene_mode','current_fields','hourly_fields','daily_fields','show_hourly','show_daily','show_details','show_consensus','show_forecast_wind','hourly_hours','daily_days','hourly_view'];
+  const BADGE_TOGGLES=['show_temperature','show_condition','show_humidity','show_pressure','show_wind','show_tomorrow'];
+  function normalizeBadgeEditor(config){
+    const c={...config},p=c.popup_card;
+    if(p&&typeof p==='object'&&!Array.isArray(p)){
+      const rest={...p};
+      for(const key of BADGE_DISPLAY_KEYS)if(Object.prototype.hasOwnProperty.call(rest,key)){c[key]=rest[key];delete rest[key];}
+      if(Object.keys(rest).length)c.popup_card=rest;else delete c.popup_card;
+    }
+    return c;
+  }
   class SHWMWeatherEditor extends HTMLElement {
     constructor(){
       super();this.attachShadow({mode:'open'});
       this.shadowRoot.addEventListener('change',e=>this._changed(e));
       this.shadowRoot.addEventListener('click',e=>this._click(e));
     }
-    setConfig(config){this._config={...config};delete this._config.sky_style;this._render();}
+    setConfig(config){this._config=this._badgeEditor?normalizeBadgeEditor(config):{...config};delete this._config.sky_style;this._render();}
     set hass(hass){this._hass=hass;this._render();}
     connectedCallback(){this._render();}
     _emit(next){this._config=next;this._sig='';this._render();this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:next},bubbles:true,composed:true}));}
     _lang(){return String(this._config?.language==='pl'?'pl':this._config?.language==='en'?'en':this._hass?.locale?.language||this._hass?.language||'en').startsWith('pl');}
     _render(){
       const c=this._config,h=this._hass;if(!c||!h)return;
-      const pl=this._lang(),t=(p,e)=>pl?p:e;
+      const pl=this._lang(),t=(p,e)=>pl?p:e,badge=this._badgeEditor===true;
       const states=h.states||{},ids=Object.keys(states).sort();
       const names=id=>states[id]?.attributes?.friendly_name||id;
       const weather=ids.filter(isWeatherId);
       const mode=sourceMode(c),resolved=effectiveWeather(c,h),weatherReady=availableWeather(h,resolved);
       const sensorIds=ids.filter(id=>/^sensor\.[a-z0-9_]+$/.test(id));
-      const stations=sensorIds.filter(id=>id.endsWith('_validated_temperature')).map(id=>id.slice(0,-'validated_temperature'.length)).filter(prefix=>states[prefix+'validated_humidity']&&states[prefix+'validated_wind_speed']);
-      const signature=JSON.stringify([c,pl,weather.map(id=>[id,names(id),availableWeather(h,id)]),resolved,sensorIds.map(id=>[id,names(id),states[id]?.attributes?.unit_of_measurement]),stations]);
+      const diagnostics=sensorIds.filter(id=>Array.isArray(states[id]?.attributes?.days)&&('valid_until' in (states[id]?.attributes||{})));const stations=sensorIds.filter(id=>id.endsWith('_validated_temperature')).map(id=>id.slice(0,-'validated_temperature'.length)).filter(prefix=>states[prefix+'validated_humidity']&&states[prefix+'validated_wind_speed']);
+      const signature=JSON.stringify([c,pl,weather.map(id=>[id,names(id),availableWeather(h,id)]),resolved,sensorIds.map(id=>[id,names(id),states[id]?.attributes?.unit_of_measurement]),stations,diagnostics,badge]);
       if(this._sig===signature)return;this._sig=signature;
       const openGroups=new Set([...this.shadowRoot.querySelectorAll('details[open]')].map(e=>e.dataset.group));
       const opened=key=>openGroups.has(key)?'open':'';
@@ -397,38 +412,44 @@
         return '<label>'+esc(t(p,e))+'<select data-sensor="'+esc(key)+'">'+options(candidates,id,WEATHER_FIELDS[key]?(mode==='default'?t('Domyślnie — pogoda HA','Default — HA weather'):t('Domyślnie — wybrana pogoda','Default — selected weather')):t('Domyślnie — brak danych bez czujnika','Default — no data without sensor'))+'</select></label>';
       };
       this.shadowRoot.innerHTML='<style>:host{display:block;color:var(--primary-text-color);font:inherit}*{box-sizing:border-box}.editor{display:grid;gap:14px;padding:12px 0}.group{display:grid;gap:9px;padding:12px;border:1px solid var(--divider-color,#8886);border-radius:12px}.group h3{margin:0;font-size:15px}.note{font-size:12px;color:var(--secondary-text-color);line-height:1.45;margin:0}label{display:grid;gap:4px;min-width:0;font-size:12px;font-weight:600}select,input,button{width:100%;min-width:0;color:var(--primary-text-color);font:inherit;border:1px solid var(--divider-color,#8886);background:var(--card-background-color,#fff);padding:9px;border-radius:8px}button{cursor:pointer}select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--primary-color,#428acb);outline-offset:1px}.row{display:flex;align-items:center;gap:8px}.row span{flex:1;overflow-wrap:anywhere}.row button{width:auto}details summary{cursor:pointer;padding:7px 0;font-weight:600}.fields{display:grid;gap:8px;margin-top:8px}.toggle{display:flex;align-items:center;gap:8px}.toggle input{width:auto;accent-color:var(--primary-color,#428acb);flex:none}.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}.checks .toggle{font-weight:500;min-height:30px;background:color-mix(in srgb,var(--primary-text-color) 4%,transparent);padding:5px 7px;border-radius:7px}.checks .toggle input{margin:0}.group details>summary{font-size:13px}.select-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.group details .checks{margin-top:7px}.presets{display:flex;flex-wrap:wrap;gap:6px}.presets button{width:auto;flex:1;font-size:12px;font-weight:600}.count{font-size:11px;color:var(--secondary-text-color);font-weight:400}</style>'+
-        '<div class="editor"><div class="group"><h3>1 · '+t('Źródło pogody','Weather source')+'</h3>'+
+        '<div class="editor">'+(badge?'<div class="group"><h3>'+t('Na odznace','On the badge')+'</h3><p class="note">'+t('Odznaka pozostaje mała. Dotknięcie otwiera pełną kartę, a przytrzymanie szczegóły encji (domyślnie).','Keep the badge compact. Tap opens the full card; hold opens entity details by default.')+'</p><div class="checks">'+[
+        ['show_temperature','Temperatura','Temperature'],['show_condition','Warunki','Conditions'],['show_humidity','Wilgotność','Humidity'],['show_pressure','Ciśnienie','Pressure'],['show_wind','Wiatr','Wind'],['show_tomorrow','Jutro (opcjonalny czujnik prognozy)','Tomorrow (optional forecast sensor)']
+      ].map(([key,p,e])=>toggle(key,key==='show_temperature'?c[key]!==false:c[key]===true,t(p,e))).join('')+'</div></div>':'')+'<div class="group"><h3>1 · '+t('Źródło pogody','Weather source')+'</h3>'+
         select('weather_source',t('Pogoda','Weather'),[['default','Domyślnie — Home Assistant','Default — Home Assistant'],['custom','Własne źródło','Custom']],mode)+
         (mode==='custom'?'<label>'+t('Encja pogody','Weather entity')+'<select data-config="entity">'+options(weather,c.entity||'',t('Wybierz encję weather','Select a weather entity'))+'</select></label>':'')+
         '<p class="note">'+esc(weatherReady?t('Aktywne źródło: ','Active source: ')+names(resolved)+' · '+resolved:t('Brak dostępnej encji pogody. Dodaj integrację np. Met.no lub sprawdź wybrane źródło.','No available weather entity. Add a weather integration such as Met.no or check your selected source.'))+'</p>'+
-        '<label>'+t('Nazwa karty','Card title')+'<input data-config="name" value="'+esc(c.name||'')+'"></label></div>'+
+        (mode==='custom'?'<label>'+t('Czujnik prognozy SHWM (opcjonalny)','SHWM forecast sensor (optional)')+'<select data-config="forecast_sensor">'+options(diagnostics,c.forecast_sensor||'',t('Brak — prognoza encji pogody','None — weather entity forecast'))+'</select></label>':'')+
+        '<label>'+t(badge?'Nazwa okna':'Nazwa karty',badge?'Popup title':'Card title')+'<input data-config="name" value="'+esc(c.name||'')+'"></label></div>'+
         '<div class="group"><h3>2 · '+t('Własna stacja pogodowa (opcjonalna)','Your weather station (optional)')+'</h3><p class="note">'+t('Każda wartość domyślnie pochodzi z wybranej pogody, jeśli jest dostępna. Wybierz własny czujnik tylko tam, gdzie chcesz ją zastąpić.','Each value uses the selected weather source by default, where available. Select a custom sensor only for readings you want to override.')+'</p>'+
         (stations.length?'<label>'+t('Wykryta stacja SHWM (opcjonalnie)','Detected SHWM station (optional)')+'<select data-station><option value="">'+t('Wybierz, aby podłączyć','Select to connect')+'</option>'+stations.map(prefix=>'<option value="'+esc(prefix)+'" '+(c.station_sensors?.temperature===prefix+'validated_temperature'?'selected':'')+'>'+esc(names(prefix+'validated_temperature'))+' · '+esc(prefix.slice(7,-1))+'</option>').join('')+'</select></label>':'')+
         '<div class="fields">'+STATION_FIELDS.map(x=>field(...x)).join('')+'</div>'+
         (Object.keys(c.station_sensors||{}).length?'<button type="button" data-clear-station>'+t('Przywróć domyślne czujniki','Restore default readings')+'</button>':'')+'</div>'+
-        '<div class="group"><h3>3 · '+t('Co pokazywać?','What to show?')+'</h3><p class="note">'+t('Domyślnie karta jest gotowa. Zaznacz tylko potrzebne dane — brakujące wartości nie są wymyślane.','Ready by default. Keep only the data you need; missing values are never invented.')+'</p><div class="presets"><button type="button" data-preset="compact">'+t('Kompaktowa','Compact')+'</button><button type="button" data-preset="standard">'+t('Standardowa','Standard')+'</button><button type="button" data-preset="all">'+t('Wszystkie dane','All data')+'</button></div>'+
+        '<div class="group"><h3>3 · '+t(badge?'Co pokazywać w oknie?':'Co pokazywać?',badge?'What to show in the popup?':'What to show?')+'</h3><p class="note">'+t('Domyślnie karta jest gotowa. Zaznacz tylko potrzebne dane — brakujące wartości nie są wymyślane.','Ready by default. Keep only the data you need; missing values are never invented.')+'</p><div class="presets"><button type="button" data-preset="compact">'+t('Kompaktowa','Compact')+'</button><button type="button" data-preset="standard">'+t('Standardowa','Standard')+'</button><button type="button" data-preset="all">'+t('Wszystkie dane','All data')+'</button></div>'+
         '<details data-group="current" '+opened('current')+'><summary>'+t('Warunki obecnie','Current conditions')+' <span class="count">('+fieldsFor(c,'current').length+'/'+CURRENT_FIELDS.length+')</span></summary>'+toggle('show_details',c.show_details!==false,t('Pokaż sekcję pomiarów','Show current measurements'))+choices('current',CURRENT_FIELDS)+'</details>'+
-        '<details data-group="hourly" '+opened('hourly')+'><summary>'+t('Najbliższe godziny','Upcoming hours')+'</summary>'+toggle('show_hourly',c.show_hourly!==false,t('Pokaż prognozę godzinową','Show hourly forecast'))+select('hourly_hours',t('Liczba godzin','Number of hours'),[6,12,24].map(n=>[n,n,n]),c.hourly_hours||24)+choices('hourly',FORECAST_FIELDS)+'</details>'+
-        '<details data-group="daily" '+opened('daily')+'><summary>'+t('Najbliższe dni','Upcoming days')+'</summary>'+toggle('show_daily',c.show_daily!==false,t('Pokaż prognozę dzienną','Show daily forecast'))+select('daily_days',t('Liczba dni','Number of days'),[3,4,5,6,7].map(n=>[n,n,n]),c.daily_days||5)+choices('daily',FORECAST_FIELDS)+'</details></div>'+
+        '<details data-group="hourly" '+opened('hourly')+'><summary>'+t('Najbliższe godziny','Upcoming hours')+'</summary>'+toggle('show_hourly',c.show_hourly!==false,t('Pokaż prognozę godzinową','Show hourly forecast'))+select('hourly_hours',t('Liczba godzin','Number of hours'),[6,12,24].map(n=>[n,n,n]),c.hourly_hours||24)+choices('hourly',FORECAST_FIELDS)+select('hourly_view',t('Widok godzinowy','Hourly view'),[['overview','Skrót','Overview'],['full','Co godzinę','Every hour']],c.hourly_view||'overview')+'</details>'+
+        '<details data-group="daily" '+opened('daily')+'><summary>'+t('Najbliższe dni','Upcoming days')+'</summary>'+toggle('show_daily',c.show_daily!==false,t('Pokaż prognozę dzienną','Show daily forecast'))+select('daily_days',t('Liczba dni','Number of days'),[3,4,5,6,7].map(n=>[n,n,n]),c.daily_days||5)+choices('daily',FORECAST_FIELDS)+'</details>'+(c.forecast_sensor?toggle('show_consensus',c.show_consensus!==false,t('Pokaż zgodność modeli','Show model agreement')):'')+'</div>'+
         '<div class="group"><h3>4 · '+t('Wygląd','Appearance')+'</h3><div class="select-row">'+select('card_theme',t('Motyw karty','Card theme'),[['auto','Jak Home Assistant','Follow HA'],['light','Jasny','Light'],['dark','Ciemny','Dark']],c.card_theme||'auto')+select('scene_mode',t('Krajobraz','Landscape'),[['auto','Automatycznie','Automatic'],['day','Dzień','Day'],['night','Noc','Night']],c.scene_mode||'auto')+'</div>'+toggle('animated',c.animated!==false,t('Animacje','Animations'))+'</div></div>';
     }
     _changed(e){
       const el=e.target,c=this._config,h=this._hass;if(!c||!h)return;
       const next={...c};
       if(el.hasAttribute('data-config')){
-        const key=el.dataset.config;if(!['weather_source','entity','name','card_theme','scene_mode','animated','show_details','show_hourly','show_daily','hourly_hours','daily_days'].includes(key))return;
+        const key=el.dataset.config;if(!['weather_source','entity','name','card_theme','scene_mode','animated','show_details','show_hourly','show_daily','hourly_hours','daily_days','forecast_sensor','show_consensus','hourly_view',...(this._badgeEditor?BADGE_TOGGLES:[])].includes(key))return;
         if(key==='entity'&&el.value&&!isWeatherId(el.value))return;
+        if(key==='forecast_sensor'&&el.value&&!/^sensor\.[a-z0-9_]+$/.test(el.value))return;
+        if(key==='hourly_view'&&!['overview','full'].includes(el.value))return;
         if(key==='weather_source'&&!['default','custom'].includes(el.value))return;
         if(key==='card_theme'&&!['auto','light','dark'].includes(el.value))return;
         if(key==='scene_mode'&&!['auto','day','night'].includes(el.value))return;
         next[key]=el.type==='checkbox'?el.checked:['hourly_hours','daily_days'].includes(key)?Number(el.value):el.value;
-        delete next.sky_style;
+        delete next.sky_style;if(key==='forecast_sensor'&&!el.value)delete next.forecast_sensor;
         if(key==='weather_source'){
           delete next.weather_sources;delete next.primary_label;delete next.forecast_sensor;
           if(el.value==='default')delete next.entity;
           else next.entity=effectiveWeather(c,h)||defaultWeather(h);
         }
         if(key==='entity'){next.weather_source='custom';delete next.weather_sources;delete next.primary_label;if(el.value!==c.entity)delete next.forecast_sensor;}
+        if(this._badgeEditor&&['entity','weather_source'].includes(key)&&next.popup_card&&typeof next.popup_card==='object'){next.popup_card={...next.popup_card};for(const k of ['entity','weather_source','weather_sources','primary_label','forecast_sensor'])delete next.popup_card[k];if(!Object.keys(next.popup_card).length)delete next.popup_card;}
       }else if(el.hasAttribute('data-field-section')){
         const section=el.dataset.fieldSection,key=el.dataset.field;
         if(!['current','hourly','daily'].includes(section)||!(section==='current'?CURRENT_FIELDS:FORECAST_FIELDS).some(x=>x[0]===key))return;
@@ -454,6 +475,8 @@
       }else if(el.hasAttribute('data-clear-station'))this._emit({...c,station_sensors:{}});
     }
   }
+  class SHWMWeatherBadgeEditor extends SHWMWeatherEditor {constructor(){super();this._badgeEditor=true;}}
+  if(!customElements.get(BADGE_EDITOR))customElements.define(BADGE_EDITOR,SHWMWeatherBadgeEditor);
   if(!customElements.get(EDITOR))customElements.define(EDITOR,SHWMWeatherEditor);
   customElements.define(TAG,SHWMWeatherCard);
   if(!customElements.get('shwm-weather-card-rc7')) customElements.define('shwm-weather-card-rc7',class extends SHWMWeatherCard {});
@@ -485,6 +508,7 @@
       this._dialog.addEventListener('cancel',e=>{e.preventDefault();this._close();});
       this._dialog.addEventListener('close',()=>this._disposePopup());
     }
+    static getConfigElement(){return document.createElement(BADGE_EDITOR);}
     static getStubConfig(){return {weather_source:'default'};}
     setConfig(config) {
       if(!config||typeof config!=='object')throw new Error('Invalid badge configuration');this._sourceConfig={...config};
@@ -529,7 +553,8 @@
       if(typeof this._dialog.showModal!=='function'){this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:this._config.entity},bubbles:true,composed:true}));return;}
       const c=this._config,entity=this._hass.states?.[c.entity];
       const card=document.createElement(TAG);
-      card.setConfig({weather_source:sourceMode(this._sourceConfig),station_sensors:c.station_sensors,weather_sources:c.weather_sources,primary_label:c.primary_label,card_theme:c.card_theme,scene_mode:c.scene_mode,current_fields:c.current_fields,hourly_fields:c.hourly_fields,daily_fields:c.daily_fields,...c.popup_card,entity:c.entity,forecast_sensor:c.forecast_sensor,language:c.language,animated:c.animated,name:c.name||''});
+      const display={};for(const key of BADGE_DISPLAY_KEYS)if(c[key]!==undefined)display[key]=c[key];
+      card.setConfig({weather_source:sourceMode(this._sourceConfig),weather_sources:c.weather_sources,primary_label:c.primary_label,...display,...c.popup_card,entity:c.entity,forecast_sensor:c.forecast_sensor,language:c.language,animated:c.animated,name:c.name||''});
       this._popupCard=card;
       this._popupBody.replaceChildren(card);
       card.hass=this._hass;
@@ -575,11 +600,22 @@
       if(this._action('tap_action','popup')==='popup')this._button.setAttribute('aria-haspopup','dialog');else this._button.removeAttribute('aria-haspopup');
     }
   }
+  // A standalone compact card is also offered for dashboards where the
+  // existing chip lives in a card grid rather than in the view header.
+  class SHWMWeatherBadgeCard extends SHWMWeatherBadge {
+    constructor(){super();const style=document.createElement('style');style.textContent=':host{display:flex;justify-content:center;align-items:center;width:100%;min-height:36px}';this.shadowRoot.append(style);}
+    getCardSize(){return 1;}
+    getGridOptions(){return {columns:12,min_columns:3,rows:'auto',min_rows:1};}
+  }
+  if(!customElements.get('shwm-weather-badge-card')){
+    customElements.define('shwm-weather-badge-card',SHWMWeatherBadgeCard);
+    window.customCards.push({type:'shwm-weather-badge-card',name:'SHWM Weather Badge (card)',description:'Compact centered weather pill with full forecast popup and visual editor.',preview:true,documentationURL:'https://github.com/smarthomewithme/shwm-weather-advisor'});
+  }
   if(!customElements.get(BADGE)){
     customElements.define(BADGE,SHWMWeatherBadge);
     if(!customElements.get('shwm-weather-badge-rc7')) customElements.define('shwm-weather-badge-rc7',class extends SHWMWeatherBadge {});
     window.customBadges=window.customBadges||[];
-    window.customBadges.push({type:BADGE,name:'SHWM Weather Badge',description:'Animated current weather with optional metrics and full forecast popup.',preview:true,documentationURL:'https://github.com/smarthomewithme/shwm-weather-advisor'});
+    window.customBadges.push({type:BADGE,name:'SHWM Weather Badge',description:'Animated current weather, full forecast popup and visual configuration.',preview:true,documentationURL:'https://github.com/smarthomewithme/shwm-weather-advisor'});
   }
 
 })();
