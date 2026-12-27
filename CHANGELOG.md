@@ -1,5 +1,13 @@
 # Changelog
 
+## Frontend 1.0 RC16
+
+- Individual sensor selection only; removed the whole-station selector without changing existing mappings or the legacy-flow migration option.
+- Optional cardinal wind-direction sensor accepts text such as N, SE and Polish compass directions. Defaults to valid bearing from the local sensor or selected model. Degree readings remain separate.
+- Removed the negative rain message; confirmed rain remains visible. Same current-condition rules for card, badge and popup.
+- Both badge editors show a real, non-interactive live preview as configuration or HA readings change. Optional direction on the badge itself.
+- 142 browser assertions passed, including individual selection, compass parsing and fallback, dry/rain transitions and both badge preview variants. RC12 engine unchanged; live HA acceptance pending.
+
 ## Frontend 1.0 RC15 / Engine 1.5 RC12
 
 - Forecast engine and current local sensors are independent; only the card/badge editor maps measurements. The MQTT sensor, namespace, refresh button and output positions are unchanged.

@@ -2,7 +2,7 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Release candidate:** animated card and badge 1.0 RC15 · optional forecast engine 1.5 RC12. The frontend passed 125 browser assertions and 98 engine checks using the installed module and existing card types. Live HA acceptance of the new frontend remains pending.
+**Release candidate:** animated card and badge 1.0 RC16 · optional forecast engine 1.5 RC12. The frontend passed 142 browser assertions. The unchanged RC12 engine previously passed 98 replay checks. Live HA acceptance of the new frontend remains pending.
 
 ## Install the card
 
@@ -45,7 +45,7 @@ Deploy. Click **Refresh now** and check the lower debug output for status and so
 
 ### 2. Select the sensor directly in the card or badge
 
-Check that `sensor.shwm_weather_forecast` has state `ready` and forecast attributes. In the card or badge editor choose **Custom**, then select the forecast sensor itself. Its hourly/daily forecast and model diagnostics are used directly. In the card editor, optionally select your own temperature or humidity sensor; expand More sensors for other readings, or connect a detected SHWM weather station in one step. Unassigned fields use the selected source where available. No `weather.*` template, HA restart or additional subscription is needed. The supplied dashboard also uses the sensor directly. Expired forecasts are not shown.
+Check that `sensor.shwm_weather_forecast` has state `ready` and forecast attributes. In the card or badge editor choose **Custom**, then select the forecast sensor itself. Its hourly/daily forecast and model diagnostics are used directly. In the card editor, optionally select your own temperature or humidity sensor; expand More sensors for other readings. Select only the individual sensors you want, regardless of station brand. Unassigned fields use the selected source where available. No `weather.*` template, HA restart or additional subscription is needed. The supplied dashboard also uses the sensor directly. Expired forecasts are not shown.
 
 ### 3. Optional weather entity for other applications
 
@@ -65,7 +65,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## Native weather badge
 
-The same Marketplace JavaScript resource registers `custom:shwm-weather-card` and `custom:shwm-weather-badge`. No extra resource, Mushroom, or Browser Mod is needed. In a dashboard view, add a badge and select **SHWM Weather Badge**. To place the same centered pill within the card grid, select **SHWM Weather Badge (card)** instead (`custom:shwm-weather-badge-card`). Both share a visual editor: choose the badge metrics, Default or Custom weather source, a single forecast source, individual local overrides, popup forecast sections and appearance. No Browser Mod or Mushroom dependency. Optional YAML:
+The same Marketplace JavaScript resource registers `custom:shwm-weather-card` and `custom:shwm-weather-badge`. No extra resource, Mushroom, or Browser Mod is needed. In a dashboard view, add a badge and select **SHWM Weather Badge**. To place the same centered pill within the card grid, select **SHWM Weather Badge (card)** instead (`custom:shwm-weather-badge-card`). Both share a visual editor with a live badge preview: choose the badge metrics, Default or Custom weather source, a single forecast source, individual local overrides, popup forecast sections and appearance. No Browser Mod or Mushroom dependency. Optional YAML:
 
 ```yaml
 type: custom:shwm-weather-badge
@@ -87,11 +87,11 @@ hold_action:
 
 Tap opens the existing full card in a native modal; hold opens HA more-info. Keyboard activation opens the popup, and Escape closes it. An optional `double_tap_action` can navigate to a dashboard path. Tomorrow shows the SHWM forecast's daily mean when a fresh diagnostic sensor is provided, otherwise a dash. The visual editor configures the popup's hourly/daily/current sections directly. Existing nested `popup_card` settings remain compatible. See [badge example](home-assistant/badge-example.yaml). Add the badge from your dashboard's badge picker; the YAML above is optional.
 
-## RC12 engine / RC15 frontend upgrade
+## RC12 engine / RC16 frontend upgrade
 
 First update the Marketplace frontend and open the editor for each existing card or badge. If an old direct forecast source contains legacy local sensor mappings, use **Copy sensors to card** and save; verify your individual sensor choices before changing the flow. Then back up the old flow, disable the old instance and import the new RC12 flow (do not run duplicate engines). Select HA server, enable MQTT and select the broker, retaining any custom MQTT prefix or device name, then Deploy and Refresh now. Optional TTS now uses model estimates only. The engine requests up to eight forecast days and computes today plus up to seven complete future days. The existing MQTT sensor namespace and weather template are unchanged. If a provider returns fewer complete days, the frontend shows the available count rather than inventing days.
 
-The local rain detector (automatically paired with SHWM station Rain Event when available, or selected explicitly in the card editor) controls observed rain in the card and badge. A zero tipping count is not proof of dry weather: conflicting model rain is labelled as a forecast, while the current label says no rain detected. Forecasts themselves remain unchanged. The popup title is shown only once on the landscape; the close button and accessible dialog name remain.
+The local rain detector (automatically paired with SHWM station Rain Event when available, or selected explicitly in the card editor) controls observed rain in the card and badge. A zero tipping count is not proof of dry weather: conflicting model rain does not change the future forecast, while the current view shows the neutral cloudy scene without a negative rain message. Forecasts themselves remain unchanged. The popup title is shown only once on the landscape; the close button and accessible dialog name remain.
 
 ## RC10 / frontend RC3 upgrade
 
