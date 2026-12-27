@@ -1,5 +1,10 @@
 # Changelog
 
+## Frontend 1.0 RC11
+
+- Default hourly overview fits the entire period on the card, adapting to its width. It samples actual hours for labels/columns while retaining all temperatures in the curve. First and last hours included, no invented averages. Every hour / Overview switches between views; `hourly_view: full` is optional YAML.
+- 162 browser assertions passed (94 regression + 68 overview/detail checks). No engine, weather template or installer changes; live HA acceptance pending.
+
 ## Frontend 1.0 RC10
 
 - Click or keyboard-activate any daily tile to open a compact, responsive detail dialog with the selected weather entity’s available daily forecast fields. Previous/next navigation, Escape/backdrop close, local timezone, missing data omitted and zero values preserved. The daily display selection controls the tiles, not the complete detail view.

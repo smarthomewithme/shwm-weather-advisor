@@ -1,4 +1,4 @@
-/* SHWM Animated Weather Card 1.0.0 RC10 | Smart Home With Me */
+/* SHWM Animated Weather Card 1.0.0 RC11 | Smart Home With Me */
 (() => {
   'use strict';
   const TAG = 'shwm-weather-card';
@@ -217,6 +217,8 @@
     .station-section{padding-top:0;border-top:0}
     .metric-label,.station-section .metric-label{font-size:10px}.metric-value{font-size:13px}
     .day .weather-icon{height:30px;width:30px}.day .range{margin-top:0}
+    /* RC11: compact hourly overview with the complete temperature trace. */
+    .hourly-header{align-items:center}.hourly-header>span{min-width:0}.hour-view-toggle{appearance:none;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;gap:3px;white-space:nowrap;cursor:pointer;min-height:26px;padding:3px 8px;border:1px solid var(--divider-color,#8884);border-radius:8px;font:inherit;font-size:10px;font-weight:600;color:var(--secondary-text-color);background:transparent}.hour-view-toggle:hover,.hour-view-toggle:focus-visible{color:var(--shwm-accent);border-color:var(--shwm-accent);outline:none}.hour-view-toggle ha-icon{--mdc-icon-size:12px}.hour-scroll.is-overview{overflow-x:hidden}.hour-scroll.is-overview .forecast-metric{max-width:100%;white-space:normal;overflow-wrap:anywhere;justify-content:center}.hour-scroll.is-overview .hour{padding:0 1px}.hour-scroll.is-overview .hour-time{font-size:10px}.hour-scroll.is-overview .hour-track{max-width:100%}
     /* RC10: subtle temperature trace and keyboard-accessible daily detail. */
     .chart{height:46px;overflow:hidden}.chart text{font-size:10px;font-weight:500;fill:var(--secondary-text-color)}.chart .line{stroke-width:1.35;vector-effect:non-scaling-stroke}.chart .gridline{stroke-opacity:.18}.chart .point{opacity:.85}
     button.day{appearance:none;box-sizing:border-box;font:inherit;color:inherit;cursor:pointer;border:1px solid transparent;min-width:0;padding:4px 2px;transition:background .15s,border-color .15s}.day:hover,.day:focus-visible{background:color-mix(in srgb,var(--shwm-accent) 9%,transparent);border-color:var(--shwm-accent);outline:none}.day .day-name{font-size:11px}
@@ -244,8 +246,8 @@
   const direction=/^(N|NNE|NE|ENE|E|ESE|SE|SSE|S|SSW|SW|WSW|W|WNW|NW|NNW)$/i;
   class SHWMWeatherCard extends HTMLElement {
     constructor(){super();this.attachShadow({mode:'open'});this.shadowRoot.innerHTML='<style>'+CSS+'</style><ha-card><div class="body"></div></ha-card><dialog class="day-detail" aria-labelledby="day-detail-title"><header class="detail-header"><h2 id="day-detail-title"></h2><button class="detail-button detail-close" type="button" autofocus>×</button></header><div class="detail-content"></div></dialog>';this._body=this.shadowRoot.querySelector('.body');
-      this._dayDialog=this.shadowRoot.querySelector('.day-detail');this._dayContent=this._dayDialog.querySelector('.detail-content');this._selectedDay=null;this._detailSignature='';this._dayData=null;
-      this._body.addEventListener('click',event=>{const btn=event.target?.closest?.('button[data-day]');if(btn){event.stopPropagation();this._openDay(btn.dataset.day);}});
+      this._dayDialog=this.shadowRoot.querySelector('.day-detail');this._dayContent=this._dayDialog.querySelector('.detail-content');this._selectedDay=null;this._detailSignature='';this._dayData=null;this._hourlyExpanded=false;
+      this._body.addEventListener('click',event=>{const toggle=event.target?.closest?.('.hour-view-toggle');if(toggle){event.stopPropagation();this._hourlyExpanded=!this._hourlyExpanded;this._signature='';this._render();this._body.querySelector('.hour-view-toggle')?.focus({preventScroll:true});return;}const btn=event.target?.closest?.('button[data-day]');if(btn){event.stopPropagation();this._openDay(btn.dataset.day);}});
       this._dayDialog.addEventListener('click',event=>{event.stopPropagation();if(event.target===this._dayDialog||event.target?.closest?.('.detail-close'))this._closeDay();else{const nav=event.target?.closest?.('[data-day-nav]');if(nav&&!nav.disabled){const list=this._dayData?.days||[],i=list.findIndex(r=>r.datetime===this._selectedDay),next=list[i+Number(nav.dataset.dayNav)];if(next){this._selectedDay=next.datetime;this._renderDayDetail();this._dayDialog.querySelector('.detail-close')?.focus({preventScroll:true});}}}});
       this._dayDialog.addEventListener('cancel',e=>{e.preventDefault();e.stopPropagation();this._closeDay();});
       this._dayDialog.addEventListener('close',()=>{if(!this._dayDialog.open)this._selectedDay=null;});
@@ -255,7 +257,7 @@
         }
       });
       this._forecasts={};this._subscriptions=[];this._generation=0;this._errors={};this._signature='';}
-    setConfig(config){if(!config||typeof config!=='object')throw new Error('Invalid weather card configuration');this._sourceConfig={...config};this._autoWeather=sourceMode(config)==='default';this._config={name:'',language:'auto',animated:true,card_theme:'auto',scene_mode:'auto',show_hourly:true,show_daily:true,show_details:true,show_consensus:true,show_forecast_wind:true,hourly_hours:24,daily_days:5,...config};
+    setConfig(config){if(!config||typeof config!=='object')throw new Error('Invalid weather card configuration');const first=!this._sourceConfig||this._sourceConfig.hourly_view!==config.hourly_view;this._sourceConfig={...config};if(first)this._hourlyExpanded=config.hourly_view==='full';this._autoWeather=sourceMode(config)==='default';this._config={name:'',language:'auto',animated:true,card_theme:'auto',scene_mode:'auto',show_hourly:true,show_daily:true,show_details:true,show_consensus:true,show_forecast_wind:true,hourly_hours:24,daily_days:5,...config};
       delete this._config.sky_style;
       this._config.entity=effectiveWeather(config,this._hass);
       this._primaryEntity=this._config.entity;
@@ -304,7 +306,7 @@
       const sourceHtml=this._sources?.length>1?`<label class="source-row"><span>${lang==='pl'?'Źródło prognozy':'Forecast source'}</span><select class="weather-source">${this._sources.map(s=>`<option value="${esc(s.entity)}" ${s.entity===c.entity?'selected':''}>${esc(s.label||h.states?.[s.entity]?.attributes?.friendly_name||s.entity)}${!h.states?.[s.entity]||['unknown','unavailable'].includes(h.states[s.entity].state)?(lang==='pl'?' · niedostępne':' · unavailable'):''}</option>`).join('')}</select></label>`:'';
       this._dayData=good&&c.show_daily?{days,lang,dateFormat,format,unit,a,h,theme,sourceName:this._sources?.find(s=>s.entity===c.entity)?.label||a.friendly_name||c.entity,cn}:null;
       if(!this._dayData)this._closeDay(false);else if(this._selectedDay)this._renderDayDetail();
-      const bodyStyle=getComputedStyle(this._body),innerWidth=Math.max(0,Math.round(this._body.clientWidth-parseFloat(bodyStyle.paddingLeft||0)-parseFloat(bodyStyle.paddingRight||0)));const dayLabel=dateFormat(Date.now(),{weekday:'long',day:'numeric',month:'short'});const signature=JSON.stringify([innerWidth,c,lang,zone,dayLabel,good,entity?.state,a,hours,days,this._errors,!!fresh,fresh?da.updated:null,fresh?da.days:null,sunState,tempReading,stationRows,sourceHtml]);if(signature===this._signature)return;this._signature=signature;const scroll=this._body.querySelector('.hour-scroll')?.scrollLeft||0;
+      const bodyStyle=getComputedStyle(this._body),innerWidth=Math.max(0,Math.round(this._body.clientWidth-parseFloat(bodyStyle.paddingLeft||0)-parseFloat(bodyStyle.paddingRight||0)));const dayLabel=dateFormat(Date.now(),{weekday:'long',day:'numeric',month:'short'});const signature=JSON.stringify([innerWidth,this._hourlyExpanded,c,lang,zone,dayLabel,good,entity?.state,a,hours,days,this._errors,!!fresh,fresh?da.updated:null,fresh?da.days:null,sunState,tempReading,stationRows,sourceHtml]);if(signature===this._signature)return;this._signature=signature;const scroll=this._body.querySelector('.hour-scroll')?.scrollLeft||0;
       
       const metric=(symbol,label,val,origin,source)=>`<div class="metric ${origin?'origin-'+origin:''}" title="${esc(label+': '+val+(source?' · '+source:''))}"><ha-icon icon="mdi:${symbol}"></ha-icon><div><div class="metric-label">${esc(label)}</div><div class="metric-value">${esc(val)}</div>${source?`<div class="metric-origin">${esc(source)}</div>`:''}</div></div>`;
       const extras=[['rain_chance','umbrella-outline',lang==='pl'?'Ryzyko opadów (godzinowe)':'Hourly precipitation chance',upcoming?.precipitation_probability,'%']].filter(x=>currentOn(x[0])&&good&&num(x[3])).map(([k,i,label,v,u])=>[i,label,format(v)+(u?' '+u:''),'weather',lang==='pl'?'Pogoda HA':'HA weather']);
@@ -319,7 +321,27 @@
       html+=stationHtml;
 
       const absent=k=>`<div class="notice">${esc(this._errors[k]||Object.hasOwn(this._forecasts,k)?d.empty:d.waiting)}</div>`;
-      if(c.show_hourly){html+=`<div class="section"><div class="section-title">${esc((Number(c.hourly_hours)||24)===24?d.hourly:lang==='pl'?'Prognoza godzinowa':'Hourly forecast')}</div>`;if(!hours.length)html+=absent('hourly');else{const w=Math.max(hours.length*52,innerWidth),step=w/hours.length,temps=hours.map(r=>r.temperature),lo=Math.min(...temps),hi=Math.max(...temps),span=Math.max(hi-lo,1);const points=hours.map((r,i)=>[i*step+step/2,34-(r.temperature-lo)/span*17]);const line=points.reduce((p,[x,y],i)=>{if(!i)return `M${x} ${y}`;const [px,py]=points[i-1],mx=(px+x)/2;return `${p} C${mx} ${py} ${mx} ${y} ${x} ${y}`;},'');const area=`${line} L${points.at(-1)[0]} 43 L${step/2} 43 Z`;html+=`<div class="hour-scroll" tabindex="0" aria-label="${esc(d.hourly)}"><div class="hour-track" style="--track-width:${w}px;--count:${hours.length}">${hourOn('temperature')?`<svg class="chart" viewBox="0 0 ${w} 46" preserveAspectRatio="none" role="img" aria-label="${esc(d.hourly)}"><path d="M0 43 H${w}" class="gridline"/><path d="${area}" fill="var(--shwm-accent)" opacity=".045"/><path d="${line}" class="line"/>${points.map(([x,y],i)=>`<circle class="point" cx="${x}" cy="${y}" r="1.7"/><text x="${x}" y="${y-6}" text-anchor="middle">${esc(format(temps[i]))}°</text>`).join('')}</svg>`:''}<div class="hours">${hours.map(r=>`<div class="hour"><span class="hour-time">${esc(dateFormat(time(r),{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}</span>${hourOn('condition')?icon(r.condition):''}${forecastMetrics(r,'hourly')}</div>`).join('')}</div></div></div>`;}html+='</div>';}
+      if(c.show_hourly){
+        const titleText=(Number(c.hourly_hours)||24)===24?d.hourly:lang==='pl'?'Prognoza godzinowa':'Hourly forecast';
+        // Sample exact forecast hours, not averaged or invented observations. Always draw the full curve.
+        const capacity=Math.max(2,Math.min(10,Math.floor(Math.max(120,innerWidth)/56)));
+        const canCondense=hours.length>capacity;
+        const expanded=this._hourlyExpanded&&canCondense;
+        const overview=!expanded;
+        const every=canCondense?Math.max(1,Math.ceil((hours.length-1)/(capacity-1))):1;
+        const shown=hours.map((_,i)=>i).filter(i=>expanded||i%every===0||i===hours.length-1);
+        html+=`<div class="section"><div class="section-title hourly-header"><span>${esc(titleText)}</span>${canCondense?`<button type="button" class="hour-view-toggle" aria-pressed="${expanded}" aria-label="${esc(expanded?(lang==='pl'?'Pokaż skrót prognozy':'Show forecast overview'):(lang==='pl'?'Pokaż prognozę co godzinę':'Show every forecast hour'))}">${esc(expanded?(lang==='pl'?'Skrót':'Overview'):(lang==='pl'?'Co godzinę':'Every hour'))} <ha-icon icon="mdi:${expanded?'format-list-bulleted':'chevron-right'}"></ha-icon></button>`:''}</div>`;
+        if(!hours.length)html+=absent('hourly');else{
+          const w=expanded?Math.max(hours.length*52,innerWidth):Math.max(120,innerWidth||320),step=w/shown.length;
+          const temps=hours.map(r=>r.temperature),lo=Math.min(...temps),hi=Math.max(...temps),span=Math.max(hi-lo,1);
+          const xAt=i=>{let segment=shown.findIndex(n=>n>=i);if(segment<=0)return step/2;const left=shown[segment-1],right=shown[segment];return (segment-.5+(i-left)/(right-left))*step;};
+          const points=hours.map((r,i)=>[xAt(i),34-(r.temperature-lo)/span*17]);
+          const line=points.reduce((p,[x,y],i)=>{if(!i)return `M${x} ${y}`;const [px,py]=points[i-1],mx=(px+x)/2;return `${p} C${mx} ${py} ${mx} ${y} ${x} ${y}`;},'');
+          const area=`${line} L${points.at(-1)[0]} 43 L${step/2} 43 Z`;
+          const period=overview&&canCondense?(lang==='pl'?'Wybrane godziny · wykres pełny':'Selected hours · full curve'):titleText;
+          html+=`<div class="hour-scroll ${overview?'is-overview':'is-expanded'}" ${expanded?'tabindex="0"':''} aria-label="${esc(period)}"><div class="hour-track" style="--track-width:${w}px;--count:${shown.length}">${hourOn('temperature')?`<svg class="chart" viewBox="0 0 ${w} 46" preserveAspectRatio="none" role="img" aria-label="${esc(period)}"><path d="M0 43 H${w}" class="gridline"/><path d="${area}" fill="var(--shwm-accent)" opacity=".045"/><path d="${line}" class="line" data-hour-count="${hours.length}"/>${shown.map(i=>{const [x,y]=points[i];return `<circle class="point" cx="${x}" cy="${y}" r="1.7"/><text x="${x}" y="${y-6}" text-anchor="middle">${esc(format(temps[i]))}°</text>`;}).join('')}</svg>`:''}<div class="hours">${shown.map(i=>{const r=hours[i],t=dateFormat(time(r),{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});return `<div class="hour" data-hour-index="${i}" title="${esc(t+' · '+cn(r.condition))}"><span class="hour-time">${esc(t)}</span>${hourOn('condition')?icon(r.condition):''}${forecastMetrics(r,'hourly')}</div>`;}).join('')}</div></div></div>`;
+        }html+='</div>';
+      }
       if(c.show_daily){html+=`<div class="section"><div class="section-title">${esc(d.daily)}</div>`;if(!days.length)html+=absent('daily');else html+=`<div class="days" style="--day-count:${days.length}">${days.map(r=>`<button type="button" class="day" data-day="${esc(r.datetime)}" aria-haspopup="dialog" aria-label="${esc(dateFormat(time(r),{weekday:'long',day:'numeric',month:'long'})+' – '+(lang==='pl'?'szczegóły prognozy':'forecast details'))}" title="${esc(cn(r.condition))}"><span class="day-name">${esc(dateFormat(time(r),{weekday:'short'}))}</span>${dayOn('condition')?icon(r.condition):''}${dayOn('temperature')?`<span class="range">${num(r.temperature)?esc(format(r.temperature))+'°':'—'} <span class="low">${num(r.templow)?esc(format(r.templow))+'°':'—'}</span></span>`:''}${forecastMetrics(r,'daily')}</button>`).join('')}</div>`;html+='</div>';}
       if(fresh&&c.entity===this._primaryEntity){const tomorrow=da.days?.[1];const agreement=tomorrow?.agreement;let txt=agreement?(d[agreement]||d.unknown):d.unknown;const dt=Date.parse(da.updated);html+=`<div class="foot">${Number.isFinite(dt)?`<span>${esc(d.updated)}: ${esc(dateFormat(dt,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}</span>`:''}${c.show_consensus?`<span>${esc(d.agreement)}: ${esc(txt)}</span>`:''}</div>`;}
       // Keep the illustrative sky mounted on ordinary sensor/forecast updates.
@@ -336,7 +358,7 @@
           while(incoming.nextSibling)this._body.append(incoming.nextSibling);
         }else this._body.innerHTML=html;
       }else this._body.innerHTML=html;
-      const next=this._body.querySelector('.hour-scroll');if(next)next.scrollLeft=scroll;
+      const next=this._body.querySelector('.hour-scroll');if(next)next.scrollLeft=this._hourlyExpanded?scroll:0;
     }
   }
   const EDITOR=TAG+'-editor';
