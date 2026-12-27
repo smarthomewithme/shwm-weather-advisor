@@ -17,3 +17,5 @@ For issues include HA and Node-RED versions, engine/card version, sanitized debu
 - **Tomorrow shows a dash:** select a fresh SHWM sensor directly or set `forecast_sensor` for weather-entity mode. The badge does not invent a daily mean from a daily high/low forecast.
 
 - **Text wind direction is not listed:** select More sensors → Wind direction (N, E, S, W), not the separate degree-bearing field. Unitless sensors with recognized compass states or direction identifiers are offered; missing/invalid readings fall back to valid bearing where available. To show it on the badge, select Wind direction in On the badge. The editor previews the actual badge.
+
+- **Cannot see the expanded badge while editing:** expand Live full card preview under What to show in the popup, or use the preview shortcut. No Save is necessary. A weather provider must supply forecast data for the real preview to show it.

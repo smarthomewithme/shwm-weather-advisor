@@ -1,5 +1,11 @@
 # Changelog
 
+## Frontend 1.0 RC17
+
+- Full live animated card preview inside both visual editors, including the native badge and compact badge-card editor. Changes to unsaved daily/hourly fields, appearance and sources immediately affect the actual card. The section opens by default for badges; ordinary card editors can expand it. Shortcut opens it without saving. Closing it disposes forecast subscriptions.
+- Valid local wind speed ≥25 km/h or gust ≥40 km/h controls wind effect and supplementary condition text independently of the model sky. Unit conversions, stale data and model fallback are handled. Local rain detection still takes precedence, with model snow and thunderstorms preserved when liquid rain is absent. Card, badge, popup and preview share the condition logic.
+- 153 browser assertions passed (95 regression and 58 new), including live preview, daily field changes, animation, both badge variants, subscription cleanup and local weather transitions. RC12 forecast engine unchanged.
+
 ## Frontend 1.0 RC16
 
 - Individual sensor selection only; removed the whole-station selector without changing existing mappings or the legacy-flow migration option.

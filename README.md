@@ -2,7 +2,7 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Release candidate:** animated card and badge 1.0 RC16 · optional forecast engine 1.5 RC12. The frontend passed 142 browser assertions. The unchanged RC12 engine previously passed 98 replay checks. Live HA acceptance of the new frontend remains pending.
+**Release candidate:** animated card and badge 1.0 RC17 · optional forecast engine 1.5 RC12. The frontend passed 153 browser assertions. The unchanged RC12 engine previously passed 98 replay checks. Live HA acceptance of the new frontend remains pending.
 
 ## Install the card
 
@@ -65,7 +65,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## Native weather badge
 
-The same Marketplace JavaScript resource registers `custom:shwm-weather-card` and `custom:shwm-weather-badge`. No extra resource, Mushroom, or Browser Mod is needed. In a dashboard view, add a badge and select **SHWM Weather Badge**. To place the same centered pill within the card grid, select **SHWM Weather Badge (card)** instead (`custom:shwm-weather-badge-card`). Both share a visual editor with a live badge preview: choose the badge metrics, Default or Custom weather source, a single forecast source, individual local overrides, popup forecast sections and appearance. No Browser Mod or Mushroom dependency. Optional YAML:
+The same Marketplace JavaScript resource registers `custom:shwm-weather-card` and `custom:shwm-weather-badge`. No extra resource, Mushroom, or Browser Mod is needed. In a dashboard view, add a badge and select **SHWM Weather Badge**. To place the same centered pill within the card grid, select **SHWM Weather Badge (card)** instead (`custom:shwm-weather-badge-card`). Both share a visual editor with a live badge preview and a collapsible **Live full card preview**: choose the badge metrics, Default or Custom weather source, a single forecast source, individual local overrides, popup forecast sections and appearance. No Browser Mod or Mushroom dependency. Optional YAML:
 
 ```yaml
 type: custom:shwm-weather-badge
@@ -91,7 +91,7 @@ Tap opens the existing full card in a native modal; hold opens HA more-info. Key
 
 First update the Marketplace frontend and open the editor for each existing card or badge. If an old direct forecast source contains legacy local sensor mappings, use **Copy sensors to card** and save; verify your individual sensor choices before changing the flow. Then back up the old flow, disable the old instance and import the new RC12 flow (do not run duplicate engines). Select HA server, enable MQTT and select the broker, retaining any custom MQTT prefix or device name, then Deploy and Refresh now. Optional TTS now uses model estimates only. The engine requests up to eight forecast days and computes today plus up to seven complete future days. The existing MQTT sensor namespace and weather template are unchanged. If a provider returns fewer complete days, the frontend shows the available count rather than inventing days.
 
-The local rain detector (automatically paired with SHWM station Rain Event when available, or selected explicitly in the card editor) controls observed rain in the card and badge. A zero tipping count is not proof of dry weather: conflicting model rain does not change the future forecast, while the current view shows the neutral cloudy scene without a negative rain message. Forecasts themselves remain unchanged. The popup title is shown only once on the landscape; the close button and accessible dialog name remain.
+The local rain detector (automatically paired with SHWM station Rain Event when available, or selected explicitly in the card editor) controls observed rain in the card and badge. A zero tipping count is not proof of dry weather: conflicting model rain does not change the future forecast, while the current view shows the neutral cloudy scene without a negative rain message. Forecasts themselves remain unchanged. An available local anemometer controls the wind effect: wind speed ≥25 km/h or gust ≥40 km/h adds the wind effect independently of the model's sky and precipitation. These are display thresholds, not warnings. With no valid local wind reading, the model's wind condition is used. Snow and thunderstorms from the model remain visible when a local rain detector does not detect liquid rainfall. The popup title is shown only once on the landscape; the close button and accessible dialog name remain.
 
 ## RC10 / frontend RC3 upgrade
 
