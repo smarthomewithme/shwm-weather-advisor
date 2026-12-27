@@ -1,5 +1,11 @@
 # Changelog
 
+## Frontend 1.0 RC10
+
+- Click or keyboard-activate any daily tile to open a compact, responsive detail dialog with the selected weather entity’s available daily forecast fields. Previous/next navigation, Escape/backdrop close, local timezone, missing data omitted and zero values preserved. The daily display selection controls the tiles, not the complete detail view.
+- 46 px hourly chart (previously 64 px), thinner smooth temperature trace and quieter fill; all configured hours and values retained.
+- 195 browser assertions passed (94 regression, 51 responsive-layout, 50 day-detail and graph checks). No engine, YAML or Marketplace manifest changes; live HA acceptance pending.
+
 ## Frontend 1.0 RC9
 
 - Compact responsive layout: lower animated landscape, three-column readings on phones, side-by-side scene and readings on wider cards, smaller forecast chart and five-day strip. All existing selectable fields and sensor mappings retained.

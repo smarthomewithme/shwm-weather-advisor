@@ -2,7 +2,7 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Release candidate:** animated card and badge 1.0 RC9 · optional engine 1.5 RC10. The frontend passed 145 browser assertions using the installed module and existing card types. The author confirmed that RC8 works in the test instance; RC9 visual acceptance in live Home Assistant is pending.
+**Release candidate:** animated card and badge 1.0 RC10 · optional engine 1.5 RC10. The frontend passed 195 browser assertions using the installed module and existing card types. Live HA acceptance of the new frontend remains pending.
 
 ## Install the card
 
@@ -33,7 +33,7 @@ No extra JavaScript download or Node-RED installation is required. Existing `cus
 - Auto-location and timezone from HA; English or Polish messages.
 - On-demand plain-text weather messages, no automatic unsolicited notifications or heating control.
 - Optional MQTT discovery for the forecast sensor and diagnostics.
-- Animated SVG weather icons, scrollable hourly chart, daily forecasts and optional diagnostic display. No external frontend library.
+- Animated SVG weather icons, slim scrollable hourly temperature chart, tappable daily forecasts and optional diagnostic display. Tap any day for an independent forecast detail dialog, including all available daily model fields, without expanding the dashboard. No extra API calls or external frontend library.
 
 ## Optional forecast engine
 
@@ -93,4 +93,4 @@ Disable the old flow before importing RC10. The next MQTT refresh removes the ob
 
 ### Frontend RC4
 
-Hourly and daily forecasts show a single wind speed rounded to a whole unit for readability. Daily speed remains the mean of hourly speeds. Gusts remain visible in current conditions and available in forecast data, but are no longer displayed in the compact forecast rows.
+Hourly and daily forecast strips show the configured fields (wind speed rounded to a whole unit by default). Tap a day to see the full daily forecast from that weather entity, including available gusts, humidity, wind direction, rain, pressure, feels-like temperature, dew point, clouds, UV and other supported values. Unsupported fields are omitted; current station observations never populate future predictions. Use Previous/Next or close the dialog to return to the compact card.
