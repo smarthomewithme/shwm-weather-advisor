@@ -1,5 +1,11 @@
 # Changelog
 
+## Frontend 1.0 RC13
+
+- Custom weather source accepts the engine's existing `sensor.shwm_weather_forecast` (or another sensor with its hourly/daily forecast and expiry schema) directly in cards and badges. No template weather entity or additional forecast API call required. The source's local sensor mapping is used by default, with card-specific overrides taking priority; expired forecasts are withheld and there is no silent fallback to a different weather provider.
+- The example dashboard now uses the sensor; the existing HA weather template is optional and unchanged. Default HA weather selection and existing weather-entity configurations remain supported.
+- 126 browser assertions passed (94 regression + 32 direct-source checks), including sensor-only HA, popup, switching sources, expiry, recovery, local overrides and subscription cleanup. Live HA acceptance pending.
+
 ## Frontend 1.0 RC12
 
 - Native SHWM Weather Badge now has a visual editor with independent badge metrics and the shared full-card weather source, station sensors, forecast sections, presets and appearance. A centered SHWM Weather Badge (card) variant works in the standard dashboard card picker. Both open the native forecast popup without Mushroom or Browser Mod.

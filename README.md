@@ -2,14 +2,14 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Release candidate:** animated card and badge 1.0 RC12 · optional engine 1.5 RC10. The frontend passed 122 browser assertions using the installed module and existing card types. Live HA acceptance of the new frontend remains pending.
+**Release candidate:** animated card and badge 1.0 RC13 · optional engine 1.5 RC10. The frontend passed 126 browser assertions using the installed module and existing card types. Live HA acceptance of the new frontend remains pending.
 
 ## Install the card
 
 [Open in Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=smarthomewithme&repository=shwm-weather-advisor&category=plugin)
 
 1. Open the repository in Home Assistant Marketplace and install the latest version. Marketplace installs both the weather card and badge from the same JavaScript module and registers the dashboard resource when resources are UI-managed.
-2. Reload the browser; edit a dashboard, add **SHWM Weather Advisor**, leave Weather set to **Default — Home Assistant**, then save. For Node-RED Weather Advisor or another integration, select **Custom** and choose its `weather.*` entity. If HA has no available weather entity, add a weather integration such as Met.no.
+2. Reload the browser; edit a dashboard, add **SHWM Weather Advisor**, leave Weather set to **Default — Home Assistant**, then save. For Node-RED Weather Advisor, select **Custom** and choose `sensor.shwm_weather_forecast` directly. For another weather integration, choose its `weather.*` entity. If using the Default source and no weather entity is available, add an integration such as Met.no.
 3. Optionally select an individual outdoor sensor to override each default reading in the visual editor. Choose one of three presets or customize individual conditions, hourly and daily fields.
 
 No extra JavaScript download or Node-RED installation is required. Existing `custom:shwm-weather-card` and `custom:shwm-weather-badge` configurations retain their names; RC7 preview types are also accepted. Remove duplicate manually installed preview resources before reloading. On HA versions before 2026.11, add this repository in HACS as Dashboard (Lovelace/Plugin on older releases). If dashboard resources are managed in YAML, follow the Marketplace repair instructions.
@@ -27,7 +27,7 @@ No extra JavaScript download or Node-RED installation is required. Existing `cus
 ## What it does
 
 - AIFS and DWD ICON temperature consensus. ICON-EU takes precedence over ICON Global per available hour, so ICON is one family, not two independent votes.
-- Five calendar days including today, with hourly temperatures. The supplied HA template exposes up to four following days and 24 hours.
+- Five calendar days including today, with hourly temperatures. The card and optional HA template expose up to four following days and 24 hours.
 - Weather conditions, precipitation, humidity, pressure, wind and visibility from Open-Meteo Best Match, not a consensus of those parameters.
 - Optional local HA temperature, humidity and pressure sensors with model fallback.
 - Auto-location and timezone from HA; English or Polish messages.
@@ -43,13 +43,13 @@ Install Node-RED and `node-red-contrib-home-assistant-websocket` (the exported f
 
 Deploy. Click **Refresh now** and check the lower debug output for status and source errors. Click **Get weather message** for the upper output (`msg.payload` is text). Wire it to your own notification or TTS flow; no notifier is bundled. A refresh does not send a user-facing message. The engine refreshes every six hours, with retry/date-rollover logic.
 
-### 2. Weather entity (optional, required for the supplied dashboard)
+### 2. Select the sensor directly in the card or badge
 
-Check that `sensor.shwm_weather_forecast` has state `ready` and forecast attributes. Back up your HA YAML. Merge [weather-template.yaml](home-assistant/weather-template.yaml) as a list item under your existing `template:` key, or into the included templates file. Never add a duplicate `template:` key or duplicate `unique_id: pogodynka`. The file preserves `weather.pogodynka` when replacing the author's previous template. If HA assigns another entity ID, adjust the card/dashboard accordingly. Check configuration and reload template entities or restart HA.
+Check that `sensor.shwm_weather_forecast` has state `ready` and forecast attributes. In the card or badge editor choose **Custom**, then select the forecast sensor itself. Its hourly/daily forecast, model diagnostics and configured local sensors are used automatically; card-specific sensor overrides still take priority. No `weather.*` template, HA restart or additional subscription is needed. The supplied dashboard also uses the sensor directly. Expired forecasts are not shown.
 
-### 3. Choose the optional engine's weather entity
+### 3. Optional weather entity for other applications
 
-In the Weather Advisor visual editor choose **Custom**, then `weather.pogodynka` (or the entity ID Home Assistant assigned). The standard `sensor.shwm_weather_forecast` diagnostic is detected for `weather.pogodynka`; a different diagnostic sensor can be supplied in advanced YAML as `forecast_sensor`. Use the same Marketplace-installed card. No second frontend installation is needed.
+If you also want a native HA `weather.*` entity for other cards or automations, the existing [weather-template.yaml](home-assistant/weather-template.yaml) is still supported. Back up HA YAML, merge it into the existing template list, avoid duplicate `template:` keys or `unique_id: pogodynka`, check configuration and reload templates. Existing users can keep `weather.pogodynka`; select it under Custom if preferred. The diagnostic sensor is still supported for weather-entity mode.
 
 For a separate dedicated dashboard, create an empty dashboard and use its raw configuration editor to paste [dashboard.yaml](home-assistant/dashboard.yaml). Avoid overwriting an existing dashboard. See [configuration](docs/configuration.md), [troubleshooting](docs/troubleshooting.md) and [changelog](CHANGELOG.md).
 
@@ -93,4 +93,4 @@ Disable the old flow before importing RC10. The next MQTT refresh removes the ob
 
 ### Frontend RC4
 
-The hourly overview fits the whole configured period in the available card width. It labels a selection of actual model hours (including the first and last) while the temperature curve retains every hourly point. Values are not averaged. Choose Every hour to see every reading in the full scrollable strip, or Overview to return. YAML `hourly_view: full` starts in full mode. Daily forecast strips show the configured fields (wind speed rounded to a whole unit by default). Tap a day to see the full daily forecast from that weather entity, including available gusts, humidity, wind direction, rain, pressure, feels-like temperature, dew point, clouds, UV and other supported values. Unsupported fields are omitted; current station observations never populate future predictions. Use Previous/Next or close the dialog to return to the compact card.
+The hourly overview fits the whole configured period in the available card width. It labels a selection of actual model hours (including the first and last) while the temperature curve retains every hourly point. Values are not averaged. Choose Every hour to see every reading in the full scrollable strip, or Overview to return. YAML `hourly_view: full` starts in full mode. Daily forecast strips show the configured fields (wind speed rounded to a whole unit by default). Tap a day to see the full daily forecast from the selected weather source, including available gusts, humidity, wind direction, rain, pressure, feels-like temperature, dew point, clouds, UV and other supported values. Unsupported fields are omitted; current station observations never populate future predictions. Use Previous/Next or close the dialog to return to the compact card.

@@ -7,8 +7,8 @@ views:
     max_columns: 2
     badges:
       - type: custom:shwm-weather-badge
-        entity: weather.pogodynka
-        forecast_sensor: sensor.shwm_weather_forecast
+        weather_source: custom
+        entity: sensor.shwm_weather_forecast
         language: auto
         animated: true
         show_temperature: true
@@ -28,8 +28,8 @@ views:
             heading: Weather forecast
             icon: mdi:weather-partly-cloudy
           - type: custom:shwm-weather-card
-            entity: weather.pogodynka
-            forecast_sensor: sensor.shwm_weather_forecast
+            weather_source: custom
+            entity: sensor.shwm_weather_forecast
             name: Weather
             language: auto
             animated: true

@@ -1,10 +1,10 @@
 # Troubleshooting
 
-- **No available HA weather entity:** Default selects an available weather entity automatically. If none exists or all are unavailable, add or repair a weather integration such as Met.no. For a specific source choose Custom and its `weather.*` entity; a raw `sensor.*` cannot provide the forecast stream.
+- **No available HA weather entity:** Default selects an available weather entity automatically. If none exists or all are unavailable, add or repair a weather integration such as Met.no. For a specific source choose Custom and its `weather.*` entity or the SHWM forecast sensor directly. Ordinary sensors without forecast arrays are not offered.
 
 - **No upper-output message:** click Refresh now first; check lower debug, then Get weather message. The HA sensor request has a five-second fallback. Connect the upper output to a notifier accepting plain-text payloads.
-- **No MQTT forecast sensor:** ensure the HA MQTT integration and discovery are enabled; select the right broker in CONFIG, enable MQTT, deploy and refresh. Check broker and lower debug errors. If HA used a different entity ID, update the template and dashboard.
-- **Pogodynka unavailable:** check forecast sensor state, valid_until and weather_hourly attributes. Ensure HA time and location are correct. Verify template configuration. Never use weather.pogodynka as the optional current-weather source in CONFIG.
+- **No MQTT forecast sensor:** ensure the HA MQTT integration and discovery are enabled; select the right broker in CONFIG, enable MQTT, deploy and refresh. Check broker and lower debug errors. If HA used a different entity ID, select the actual sensor in the card or badge.
+- **Pogodynka unavailable:** check forecast sensor state, valid_until and weather_hourly attributes. Ensure HA time and location are correct. For sensor mode no template is required; if using the optional weather entity, verify its template configuration. Never use weather.pogodynka as the optional current-weather source in CONFIG.
 - **Custom element not found:** confirm the Marketplace installation completed, reload the browser and avoid duplicate manually registered resources. If resources are managed in YAML, use the Marketplace repair instructions to set the module path.
 - **Fewer days than expected:** the engine computes five days including today; the provided weather entity displays four future days. Missing/incomplete model hours may reduce coverage.
 - **Different model temperatures:** agreement is diagnostic only; not a confidence guarantee. ICON Global is the fallback to ICON-EU. Single-family and cached forecasts are degraded.
@@ -13,5 +13,5 @@
 
 For issues include HA and Node-RED versions, engine/card version, sanitized debug status, and steps to reproduce. Never post credentials, coordinates, broker details or private entity data.
 
-- **Badge not found:** update the repository in Marketplace (HACS on older HA), reload the browser and add `custom:shwm-weather-badge` under the view's badges, not its cards. Remove any older manually registered copy of the same JavaScript resource to avoid double registration.
-- **Tomorrow shows a dash:** set `forecast_sensor` to the fresh SHWM diagnostic sensor. The badge does not invent a daily mean from a daily high/low forecast.
+- **Badge not found:** update the repository in Marketplace (HACS on older HA), reload the browser and add `custom:shwm-weather-badge` under the view's badges or `custom:shwm-weather-badge-card` in the cards grid. Remove any older manually registered copy of the same JavaScript resource to avoid double registration.
+- **Tomorrow shows a dash:** select a fresh SHWM sensor directly or set `forecast_sensor` for weather-entity mode. The badge does not invent a daily mean from a daily high/low forecast.
