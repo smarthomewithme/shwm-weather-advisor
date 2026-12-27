@@ -1,4 +1,4 @@
-/* SHWM Animated Weather Card 1.0.0 RC17 | Smart Home With Me */
+/* SHWM Animated Weather Card 1.0.0 RC18 | Smart Home With Me */
 (() => {
   'use strict';
   const TAG = 'shwm-weather-card';
@@ -178,7 +178,7 @@
   }
   function displayCondition(model,detected,pl,localWind=null){
     let kind=conditions[model]?model:'unknown',text='',note='';
-    if(detected===true){kind='rainy';text=pl?'Wykryto opad':'Rain detected';note=pl?'Czujnik lokalny':'Local sensor';}
+    if(detected===true){kind='rainy';text=conditions.rainy[pl?0:1];note=pl?'Czujnik lokalny':'Local sensor';}
     else if(detected===false){
       if(['rainy','pouring'].includes(kind))kind='cloudy';
       else if(kind==='snowy-rainy')kind='snowy';

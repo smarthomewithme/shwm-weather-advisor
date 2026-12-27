@@ -1,5 +1,9 @@
 # Changelog
 
+## Frontend 1.0 RC18
+
+- Use the ordinary current-condition label Deszcz / Rain for detected local rainfall, retaining local source attribution and the same rain and wind rules. No added sensor or flow configuration.
+
 ## Frontend 1.0 RC17
 
 - Full live animated card preview inside both visual editors, including the native badge and compact badge-card editor. Changes to unsaved daily/hourly fields, appearance and sources immediately affect the actual card. The section opens by default for badges; ordinary card editors can expand it. Shortcut opens it without saving. Closing it disposes forecast subscriptions.
