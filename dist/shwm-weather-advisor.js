@@ -1,4 +1,4 @@
-/* SHWM Animated Weather Card 1.0.0 RC19 | Smart Home With Me */
+/* SHWM Animated Weather Card 1.0.0 RC20 | Smart Home With Me */
 (() => {
   'use strict';
   const TAG = 'shwm-weather-card';
@@ -734,7 +734,6 @@
       const overrides=c.popup_card?.station_sensors||c.station_sensors||{};
       const observedRain=rainObservation(h,{...c,rain_sensor:c.popup_card?.rain_sensor||c.rain_sensor},overrides),localWind=windObservation(readingFor('wind_speed',overrides,h,a,good,unit),readingFor('wind_gust',overrides,h,a,good,unit)),shownCondition=displayCondition(good?e?.state:'unknown',observedRain,pl,localWind),condition=good||observedRain===true||localWind===true?shownCondition.text:modelCondition;
       const tempReading=readingFor('temperature',overrides,h,a,good,unit);const humReading=readingFor('humidity',overrides,h,a,good,unit);const pressureReading=readingFor('pressure',overrides,h,a,good,unit);const windReading=readingFor('wind_speed',overrides,h,a,good,unit);const directionReading=readingFor('wind_direction_text',overrides,h,a,good,unit);
-      const fallbackMode=modelFallback(h,{...c,rain_sensor:c.popup_card?.rain_sensor||c.rain_sensor},overrides,a,good,unit);
       const diagId=view.model?c.entity:c.forecast_sensor;const diag=diagId&&h.states?.[diagId],da=diag?.attributes||{};
       const fresh=diag&&!['unknown','unavailable'].includes(diag.state)&&Date.parse(da.valid_until)>Date.now();
       let tomorrow=null;
@@ -746,7 +745,7 @@
         const t=da.days?.find(x=>x.date===next)?.mean;
         if(num(t))tomorrow=unit==='°F'?t*9/5+32:unit==='K'?t+273.15:t;
       }
-      const signature=JSON.stringify([c,lang,good,e?.state,a.temperature,a.humidity,a.pressure,a.wind_speed,unit,a.pressure_unit,a.wind_speed_unit,tomorrow,tempReading,humReading,pressureReading,windReading,directionReading,shownCondition,condition,fallbackMode]);
+      const signature=JSON.stringify([c,lang,good,e?.state,a.temperature,a.humidity,a.pressure,a.wind_speed,unit,a.pressure_unit,a.wind_speed_unit,tomorrow,tempReading,humReading,pressureReading,windReading,directionReading,shownCondition,condition]);
       if(signature===this._signature)return;this._signature=signature;
       const metric=(iconName,label,value)=>'<span class="value extra" title="'+esc(label)+'"><ha-icon icon="'+esc(iconName)+'"></ha-icon>'+esc(value)+'</span>';
       const content=[];
@@ -756,10 +755,9 @@
       if(c.show_pressure&&pressureReading.value!==null)content.push(metric('mdi:gauge',d.pressure,format(pressureReading.value,' '+pressureReading.unit)));
       if(c.show_wind&&windReading.value!==null)content.push(metric('mdi:weather-windy',d.wind,format(windReading.value,' '+windReading.unit)));
       if(c.show_wind_direction&&directionReading.value!==null)content.push(metric('mdi:compass-outline',d.bearing,directionReading.value));
-      if(fallbackMode)content.push('<span class="extra" title="'+esc(pl?'Model pogodowy · czujniki offline':'Weather model · sensors offline')+'">'+'Model'+'</span>');
       if(good&&c.show_tomorrow)content.push('<span class="extra">'+esc(d.tomorrow)+': '+esc(format(tomorrow,unit))+'</span>');
       this._button.innerHTML=icon(good||observedRain===true||localWind===true?shownCondition.kind:'unknown',c.animated===true)+'<span class="values">'+(shownCondition.wind&&!['windy','windy-variant'].includes(shownCondition.kind)?metric('mdi:weather-windy',pl?'Wietrznie':'Windy',''):'')+content.join('')+'</span>';
-      const label=[c.name||a.friendly_name||c.entity,condition,tempReading.value!==null?format(tempReading.value,tempReading.unit):'',fallbackMode?(pl?'Model pogodowy · czujniki offline':'Weather model · sensors offline'):''].filter(Boolean).join(', ');
+      const label=[c.name||a.friendly_name||c.entity,condition,tempReading.value!==null?format(tempReading.value,tempReading.unit):''].filter(Boolean).join(', ');
       this._button.setAttribute('aria-label',label);
       this._button.setAttribute('title',label);
       if(this._action('tap_action','popup')==='popup')this._button.setAttribute('aria-haspopup','dialog');else this._button.removeAttribute('aria-haspopup');
