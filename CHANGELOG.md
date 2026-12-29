@@ -1,5 +1,12 @@
 # Changelog
 
+## Frontend 1.0 RC19
+
+- Identify model fallback when configured local measurements go offline, consistently across card, badge and popup.
+- Show available hourly model precipitation as an explicitly labeled forecast when the local rain-event reading is unavailable; preserve measured zero and never substitute a model forecast for the cumulative measured total.
+- Reject implausible SHWM station wind readings above the station's supported range, allowing model fallback without affecting other sensors.
+- Offline rendering regression checks passed; live HA acceptance pending. Forecast engine RC12 unchanged.
+
 ## Frontend 1.0 RC18
 
 - Use the ordinary current-condition label Deszcz / Rain for detected local rainfall, retaining local source attribution and the same rain and wind rules. No added sensor or flow configuration.
