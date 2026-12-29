@@ -1,5 +1,9 @@
 # Changelog
 
+## Frontend 1.0 RC20
+
+- Keep the compact badge free of source labels; retain model fallback information in the full card and popup. The weather source and fallback logic are unchanged. Offline rendering regression checks passed.
+
 ## Frontend 1.0 RC19
 
 - Identify model fallback when configured local measurements go offline, consistently across card, badge and popup.
