@@ -2,7 +2,7 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Release candidate:** animated card and badge 1.0 RC19 · optional forecast engine 1.5 RC12. RC19 improves fallback when local sensors go offline. Offline rendering regression checks passed; live HA acceptance remains pending.
+**Release candidate:** animated card and badge 1.0 RC20 · optional forecast engine 1.5 RC12. RC20 keeps the compact badge clean; source attribution remains in the full card. RC19 fallback checks and RC20 offline rendering checks passed.
 
 ## Install the card
 
@@ -29,7 +29,7 @@ No extra JavaScript download or Node-RED installation is required. Existing `cus
 - AIFS and DWD ICON temperature consensus. ICON-EU takes precedence over ICON Global per available hour, so ICON is one family, not two independent votes.
 - Up to eight calendar days including today, with hourly temperatures. The card and optional HA template expose up to seven following days (when complete model data are available) and 24 hours.
 - Weather conditions, precipitation, humidity, pressure, wind and visibility from Open-Meteo Best Match, not a consensus of those parameters.
-- Optional local HA sensors, configured exclusively in the card or badge editor, with available model values as fallback. When all configured local measurements are unavailable, the card and badge identify the model source. Hourly model precipitation is explicitly labeled as forecast, never a measured rain total; valid local zero readings remain authoritative.
+- Optional local HA sensors, configured exclusively in the card or badge editor, with available model values as fallback. When all configured local measurements are unavailable, the full card identifies the model source (including the badge popup). Hourly model precipitation is explicitly labeled as forecast, never a measured rain total; valid local zero readings remain authoritative.
 - Auto-location and timezone from HA; English or Polish messages.
 - On-demand plain-text weather messages, no automatic unsolicited notifications or heating control.
 - Optional MQTT discovery for the forecast sensor and diagnostics.
