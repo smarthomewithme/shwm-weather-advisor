@@ -1,0 +1,78 @@
+name: Publish Weather Advisor release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - release.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weather-advisor-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Verify release metadata and frontend
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'JS'
+          const fs = require('fs');
+          const assert = require('node:assert/strict');
+          const release = JSON.parse(fs.readFileSync('release.json','utf8'));
+          assert.match(release.version, /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/);
+          assert.equal(release.channel, 'public-preview');
+          const tag = 'v' + release.version;
+          const hacs = JSON.parse(fs.readFileSync('hacs.json','utf8'));
+          assert.equal(hacs.filename, 'shwm-weather-advisor.js');
+          assert.ok(!hacs.content_in_root);
+          const javascript = fs.readFileSync('dist/' + hacs.filename,'utf8');
+          assert.ok(javascript.split('\n')[0].includes('SHWM Weather Advisor ' + tag + ' '));
+          assert.ok(fs.readFileSync('README.md','utf8').includes('Public preview ' + tag));
+          assert.ok(fs.readFileSync('CHANGELOG.md','utf8').includes('## ' + tag + ' '));
+          assert.ok(fs.readFileSync('docs/release-notes.md','utf8').startsWith('# SHWM Weather Advisor ' + tag + '\n'));
+          assert.ok(Array.isArray(JSON.parse(fs.readFileSync('node-red/shwm-weather-advisor.json','utf8'))));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'tag=' + tag + '\n');
+          JS
+          node --check dist/shwm-weather-advisor.js
+          node tests/weather-rendering.cjs
+
+      - name: Build exact release asset manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum shwm-weather-advisor.js > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+
+      - name: Publish one immutable, versioned preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Reruns only verify the existing artifact, never overwrite a release.
+            actual="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)"
+            test "$actual" = "$GITHUB_SHA"
+            temp="$(mktemp -d)"
+            gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern shwm-weather-advisor.js --pattern SHA256SUMS.txt --dir "$temp"
+            cmp dist/shwm-weather-advisor.js "$temp/shwm-weather-advisor.js"
+            cmp dist/SHA256SUMS.txt "$temp/SHA256SUMS.txt"
+            exit 0
+          fi
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "SHWM Weather Advisor $RELEASE_TAG — public preview" --notes-file docs/release-notes.md dist/shwm-weather-advisor.js dist/SHA256SUMS.txt

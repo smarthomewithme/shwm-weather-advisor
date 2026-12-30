@@ -1,4 +1,4 @@
-/* SHWM Animated Weather Card 1.0.0 RC20 | Smart Home With Me */
+/* SHWM Weather Advisor v0.20.0 (RC20-based) | Smart Home With Me */
 (() => {
   'use strict';
   const TAG = 'shwm-weather-card';

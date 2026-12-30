@@ -2,14 +2,14 @@
 
 Multi-model weather forecasting for Home Assistant, Node-RED and an animated Lovelace dashboard. A [Smart Home With Me](https://smarthomewithme.com/) project.
 
-**Release candidate:** animated card and badge 1.0 RC20 · optional forecast engine 1.5 RC12. RC20 keeps the compact badge clean; source attribution remains in the full card. RC19 fallback checks and RC20 offline rendering checks passed.
+**Public preview v0.20.0:** animated card and badge (built from RC20) · optional forecast engine 1.5 RC12. The compact badge stays clean; source attribution remains in the full card. Offline rendering regression checks passed. [GitHub Releases](https://github.com/smarthomewithme/shwm-weather-advisor/releases).
 
 ## Install the card
 
 [Open in Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=smarthomewithme&repository=shwm-weather-advisor&category=plugin)
 
 1. Open the repository in Home Assistant Marketplace and install the latest version. Marketplace installs both the weather card and badge from the same JavaScript module and registers the dashboard resource when resources are UI-managed.
-2. Reload the browser; edit a dashboard, add **SHWM Weather Advisor**, leave Weather set to **Default — Home Assistant**, then save. For Node-RED Weather Advisor, select **Custom** and choose `sensor.shwm_weather_forecast` directly. For another weather integration, choose its `weather.*` entity. If using the Default source and no weather entity is available, add an integration such as Met.no.
+2. Reload the browser normally after installing or updating; Marketplace versions its resource URL automatically. Edit a dashboard, add **SHWM Weather Advisor**, leave Weather set to **Default — Home Assistant**, then save. For Node-RED Weather Advisor, select **Custom** and choose `sensor.shwm_weather_forecast` directly. For another weather integration, choose its `weather.*` entity. If using the Default source and no weather entity is available, add an integration such as Met.no.
 3. Optionally select an individual outdoor sensor to override each default reading in the visual editor. Choose one of three presets or customize individual conditions, hourly and daily fields.
 
 No extra JavaScript download or Node-RED installation is required. Existing `custom:shwm-weather-card` and `custom:shwm-weather-badge` configurations retain their names; RC7 preview types are also accepted. Remove duplicate manually installed preview resources before reloading. On HA versions before 2026.11, add this repository in HACS as Dashboard (Lovelace/Plugin on older releases). If dashboard resources are managed in YAML, follow the Marketplace repair instructions.

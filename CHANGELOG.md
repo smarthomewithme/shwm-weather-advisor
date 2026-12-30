@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.20.0 — initial public preview
+
+- First regular, versioned GitHub release based on the tested RC20 frontend; no change to rendering, weather selection, sensor logic or the optional RC12 forecast engine.
+- Marketplace installs the single bundled frontend JavaScript and versions its dashboard resource URL. Reload the browser normally after install/update; developer cache controls are not standard installation steps.
+- Add reproducible release metadata, automated syntax and runtime regression checks, and SHA-256 release asset verification.
+
 ## Frontend 1.0 RC20
 
 - Keep the compact badge free of source labels; retain model fallback information in the full card and popup. The weather source and fallback logic are unchanged. Offline rendering regression checks passed.
